@@ -12,6 +12,7 @@
 //   F) Bíblia NVT (Calibre): "numero_caps" e "numero_vers"
 //   G) Bíblia de Jerusalém (Calibre): versículos em <sup>, capítulos só nos títulos
 //   H) Bíblia Hebraica (Sêfer): só o Antigo Testamento, "cap-num" e "vers"
+//   I) eBible.org (WEB, Reina-Valera 1909…): GEN.xhtml, JHN.xhtml… e <span class="verse" id="JN3_16">
 // ============================================================
 (function(){
   const NOMES = {   // nome do livro (sem acento, minúsculo, sem espaço) -> código do app
@@ -436,6 +437,41 @@
     }
     return { livros, total };
   }
+  // ---------- formato I (eBible.org: WEB, Reina-Valera 1909 e outras de domínio público, em qualquer idioma) ----------
+  // um arquivo por livro com o código internacional no nome (GEN.xhtml, JHN.xhtml…);
+  // versículo: <span class="verse" id="JN3_16">16 </span>; notas no fim (<div class="footnote">) e títulos ficam de fora
+  const USFM = { GEN: 'gn', EXO: 'ex', LEV: 'lv', NUM: 'nm', DEU: 'dt', JOS: 'js', JDG: 'jz', RUT: 'rt', '1SA': '1sm', '2SA': '2sm',
+    '1KI': '1rs', '2KI': '2rs', '1CH': '1cr', '2CH': '2cr', EZR: 'ed', NEH: 'ne', EST: 'et', JOB: 'jb', PSA: 'sl', PRO: 'pv', ECC: 'ec',
+    SNG: 'ct', ISA: 'is', JER: 'jr', LAM: 'lm', EZK: 'ez', DAN: 'dn', HOS: 'os', JOL: 'jl', AMO: 'am', OBA: 'ob', JON: 'jn', MIC: 'mq',
+    NAM: 'na', HAB: 'hc', ZEP: 'sf', HAG: 'ag', ZEC: 'zc', MAL: 'ml', MAT: 'mt', MRK: 'mc', LUK: 'lc', JHN: 'jo', ACT: 'at', ROM: 'rm',
+    '1CO': '1co', '2CO': '2co', GAL: 'gl', EPH: 'ef', PHP: 'fp', COL: 'cl', '1TH': '1ts', '2TH': '2ts', '1TI': '1tm', '2TI': '2tm',
+    TIT: 'tt', PHM: 'fm', HEB: 'hb', JAS: 'tg', '1PE': '1pe', '2PE': '2pe', '1JN': '1jo', '2JN': '2jo', '3JN': '3jo', JUD: 'jd', REV: 'ap' };
+  function formatoI(arquivos){
+    const livros = {}; let total = 0;
+    // capítulo: o rótulo <div class="psalmlabel">13</div> ("Psalm 3" nos Salmos); o id do versículo junta livro e capítulo
+    // sem separador ("C113_4" = 1Co 13,4 e "C13_4" = 1Co 3,4), por isso o capítulo NÃO vem do id
+    const MARCA = /<div class=["'](?:psalmlabel|chapterlabel)["'][^>]*>\D*?(\d+)\s*<\/div>|<span class="verse"[^>]*>\s*(\d+)[^<]*<\/span>/g;
+    for (const nome of Object.keys(arquivos)){
+      const a = nome.match(/(?:^|\/)([1-3A-Z][A-Z0-9]{2})\.x?html?$/), livro = a && USFM[a[1]];
+      if (!livro) continue;
+      let t = dec.decode(arquivos[nome]);
+      t = t.slice(t.indexOf('<body'));
+      const fim = t.search(/<div class=["']footnote["']/); if (fim > 0) t = t.slice(0, fim);
+      t = t.replace(/<ul class=["']tnav["'][\s\S]*?<\/ul>/g, '')
+           .replace(/<a [^>]*noteref[^>]*>[\s\S]*?<\/a>/g, '')
+           .replace(/<div class=["'](mt\d?|ms\d?|mr|s\d?|sr|r|d|sp|is\d?|ip|ili\d?|io\d?|iot|imt\d?|cl)["'][^>]*>[\s\S]*?<\/div>/g, '');
+      let cap = 0;
+      const partes = t.split(MARCA);                                   // [texto, capítulo, versículo, texto, …]
+      for (let i = 1; i + 2 <= partes.length; i += 3){
+        if (partes[i] !== undefined){ cap = +partes[i]; continue; }
+        const v = +partes[i + 1], x = limpa(partes[i + 2] || '');
+        if (!cap || !v || !x) continue;
+        const c = ((livros[livro] = livros[livro] || {})[cap] = livros[livro][cap] || {});
+        if (!c[v]){ c[v] = x; total++; } else c[v] += ' ' + x;
+      }
+    }
+    return { livros, total };
+  }
   function siglaDoTitulo(titulo){
     const t = semAc(titulo || '');
     if (/nova almeida atualizada/.test(t)) return 'NAA';
@@ -447,6 +483,8 @@
     if (/almeida corrigida fiel|\bacf\b/.test(t)) return 'ACF';
     if (/biblia de jerusalem/.test(t)) return 'BJ';
     if (/biblia hebraica/.test(t)) return 'BH';
+    if (/world english bible/.test(t)) return 'WEB';
+    if (/reina valera 1909/.test(t)) return 'RVR1909';
     if (/king james atualizada/.test(t)) return 'KJA';
     if (/king james/.test(t)) return 'KJV';
     return '';
@@ -469,6 +507,7 @@
     if (r.total < 1000){ r = formatoF(arquivos); fmt = 'F'; }
     if (r.total < 1000){ r = formatoG(arquivos); fmt = 'G'; }
     if (r.total < 1000){ r = formatoH(arquivos); fmt = 'H'; }
+    if (r.total < 1000){ r = formatoI(arquivos); fmt = 'I'; }
     if (r.total < 1000) throw new Error('formato');
     const nt = ['mt', 'mc', 'lc', 'jo', 'at', 'rm', 'ap'].some(id => r.livros[id]);
     return { titulo, sigla: siglaDoTitulo(titulo), livros: r.livros, total: r.total, nLivros: Object.keys(r.livros).length,
@@ -529,5 +568,5 @@
     }).filter(Boolean);
     return blocos.join(' … ');
   }
-  window.PVBiblia = { versao: '2.16.0', lerEpub, guardar, apagar, texto, idDoNome, siglaDoTitulo };
+  window.PVBiblia = { versao: '2.17.0', lerEpub, guardar, apagar, texto, idDoNome, siglaDoTitulo };
 })();

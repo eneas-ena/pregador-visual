@@ -831,7 +831,7 @@ li > .nota-linha{margin:.3em 0}
 /* ============================================================
    PREGADOR VISUAL — púlpito digital para vários pastores
    ============================================================ */
-const VERSAO = '2.16.0';
+const VERSAO = '2.17.0';
 
 // Banco de dados: tudo vem do config.js (já preenchido)
 const { SB_URL, SB_KEY, SCHEMA, BUCKET } = window.PV_CONFIG;
@@ -909,6 +909,11 @@ function trocarIdioma(l){ try { localStorage.setItem('pv.idioma', l); } catch {}
 
 /* ===================== BÍBLIAS DO PASTOR (importadas do EPUB, ficam só neste aparelho) ===================== */
 let BIBLIAS = lerLS('pv.biblias', []);
+// v2.17: Bíblias de domínio público que o app já traz prontas (arquivos no próprio repositório; baixa uma vez e fica no aparelho)
+const BIBLIAS_LIVRES = [
+  { sigla: 'WEB', titulo: 'World English Bible', idioma: 'English', arq: 'biblia-WEB.json' },
+  { sigla: 'RVR1909', titulo: 'Reina-Valera 1909', idioma: 'Español', arq: 'biblia-RVR1909.json' }
+];
 let VBIB = lerLS('pv.versao', '');
 if (!BIBLIAS.some(b => b.sigla === VBIB)) VBIB = BIBLIAS[0] ? BIBLIAS[0].sigla : '';
 const temBiblia = () => !!VBIB && !!window.PVBiblia;
@@ -1080,9 +1085,21 @@ const LIVROS_EN = {
   tm:['timothy'], tt:['titus','tit'], fm:['philemon','philem','phlm'], hb:['hebrews'], tg:['james','jas'], pe:['peter','pet'],
   jd:['jude'], ap:['revelation','revelations','rev']
 };
+// v2.17: nomes em espanhol (Juan 3:16, Hechos 2:38, 1 Reyes 18:21, Santiago 1:5), para quem usa a Reina-Valera
+const LIVROS_ES = {
+  gn:['genesis'], ex:['exodo'], lv:['levitico'], nm:['numeros'], dt:['deuteronomio'], js:['josue'], jz:['jueces','jue'], rt:['rut'],
+  rs:['reyes','rey'], cr:['cronicas'], ed:['esdras'], ne:['nehemias','neh'], et:['ester'], jb:['job'], sl:['salmos','salmo','sal'],
+  pv:['proverbios','prov'], ec:['eclesiastes'], ct:['cantares','cantar de los cantares'], is:['isaias'], jr:['jeremias'], lm:['lamentaciones','lam'],
+  ez:['ezequiel'], dn:['daniel'], os:['oseas'], jl:['joel'], am:['amos'], ob:['abdias','abd'], jn:['jonas'], mq:['miqueas'], na:['nahum'],
+  hc:['habacuc'], sf:['sofonias'], ag:['hageo'], zc:['zacarias'], ml:['malaquias'],
+  mt:['mateo'], mc:['marcos'], lc:['lucas'], jo:['juan'], at:['hechos','hch'], rm:['romanos'], co:['corintios'], gl:['galatas'], ef:['efesios'],
+  fp:['filipenses'], cl:['colosenses'], ts:['tesalonicenses'], tm:['timoteo'], tt:['tito'], fm:['filemon'], hb:['hebreos'],
+  tg:['santiago','stg'], pe:['pedro'], jd:['judas'], ap:['apocalipsis']
+};
 const semAcento = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const NOME_LIVRO = {}; Object.entries(LIVROS).forEach(([id, ns]) => ns.forEach(n => NOME_LIVRO[n] = id));
 Object.entries(LIVROS_EN).forEach(([id, ns]) => ns.forEach(n => { if (!NOME_LIVRO[n]) NOME_LIVRO[n] = id; }));
+Object.entries(LIVROS_ES).forEach(([id, ns]) => ns.forEach(n => { if (!NOME_LIVRO[n]) NOME_LIVRO[n] = id; }));
 if (IDIOMA === 'en') NOME_LIVRO.jn = 'jo';        // em inglês, "Jn" é João (em português é Jonas)
 const RE_REF = (() => {
   const classes = { a:'[aáàâã]', e:'[eéêè]', i:'[iíî]', o:'[oóôõ]', u:'[uúü]', c:'[cç]' };
@@ -1840,8 +1857,9 @@ $('#btn-conta').addEventListener('click', async () => {
     <div class="conta-linha" style="display:block"><span>Projeção (notebook do data-show)</span>${htmlProjecao(true)}</div>
     <div class="conta-linha" style="display:block"><span>Bíblias neste aparelho</span>
       ${BIBLIAS.length ? BIBLIAS.map(b => `<div class="copia"><div><small>${esc(b.sigla)}${b.sigla === VBIB ? ' · ' + 'padrão' : ''}</small><b>${esc(b.titulo || b.sigla)}</b><span class="dica">${(b.total || 0).toLocaleString(LOCALE)} versículos</span></div>${b.sigla !== VBIB ? `<button class="btn" data-padrao-biblia="${esc(b.sigla)}">Usar esta</button>` : ''}<button class="btn perigo" data-rm-biblia="${esc(b.sigla)}">Remover</button></div>`).join('') : '<p class="dica" style="margin:6px 0">Nenhuma Bíblia importada ainda. Com uma Bíblia aqui, basta digitar a referência que o texto aparece sozinho.</p>'}
+      ${(() => { const falta = BIBLIAS_LIVRES.filter(b => !BIBLIAS.some(x => x.sigla === b.sigla)); return falta.length ? `<p class="dica" style="margin:12px 0 4px">Bíblias de domínio público, prontas para baixar:</p>` + falta.map(b => `<div class="copia"><div><small>${esc(b.sigla)} · ${esc(b.idioma)}</small><b>${esc(b.titulo)}</b></div><button class="btn" data-livre="${esc(b.sigla)}">⬇︎ Baixar</button></div>`).join('') : ''; })()}
       <button class="btn" id="bb-importar" style="margin-top:10px;width:100%;justify-content:center">📖 Importar Bíblia (EPUB)</button>
-      <p class="dica" style="margin-top:6px">Use uma Bíblia que você adquiriu. O texto fica só neste aparelho: não vai para a nuvem nem para outros pastores. Testado com NAA, NVI, ARA, ARC, NTLH, King James (de estudo), NVT, Bíblia de Jerusalém e Bíblia Hebraica; outros EPUBs podem funcionar.</p>
+      <p class="dica" style="margin-top:6px">Use uma Bíblia que você adquiriu. O texto fica só neste aparelho: não vai para a nuvem nem para outros pastores. Testado com NAA, NVI, ARA, ARC, NTLH, King James (de estudo), NVT, Bíblia de Jerusalém, Bíblia Hebraica e as Bíblias do eBible.org; outros EPUBs podem funcionar.</p>
     </div>
     <div class="conta-linha" style="align-items:center"><span>App · v${VERSAO}</span><button class="btn" onclick="atualizarApp()">🔄 Atualizar app</button></div>
     <div class="conta-linha" style="align-items:center"><span>Idioma / Language</span>
@@ -1858,6 +1876,7 @@ $('#btn-conta').addEventListener('click', async () => {
   $('#conta-sair').onclick = () => { fecharModal(); sairDaConta(); };
   $('#bk-completo').onclick = () => { fecharModal(); fazerBackup(true); };
   $('#bb-importar').onclick = () => $('#arq-biblia').click();
+  $$('#modal-caixa [data-livre]').forEach(b => b.onclick = () => baixarBibliaLivre(b.dataset.livre, b));
   $$('#modal-caixa [data-rm-biblia]').forEach(b => b.onclick = () => removerBiblia(b.dataset.rmBiblia));
   $$('#modal-caixa [data-padrao-biblia]').forEach(b => b.onclick = () => { usarBiblia(b.dataset.padraoBiblia); fecharModal(); $('#btn-conta').click(); });
   $('#bk-leve').onclick = () => { fecharModal(); fazerBackup(false); };
@@ -2313,6 +2332,29 @@ async function importarBiblia(arq){
       if ($('#pulpito').classList.contains('ativa') && pAtual) redesenharSermao();
     } catch (e){ console.error(e); aviso('Não consegui guardar a Bíblia neste aparelho (falta espaço?).', 6000); fecharModal(); }
   };
+}
+async function baixarBibliaLivre(sigla, botao){
+  const b = BIBLIAS_LIVRES.find(x => x.sigla === sigla);
+  if (!b || !window.PVBiblia) return;
+  if (!navigator.onLine) return aviso('Sem internet: conecte-se para baixar a Bíblia.', 5000);
+  botao.disabled = true; botao.textContent = 'Baixando…';
+  try {
+    const r = await fetch(b.arq + '?v=' + VERSAO, { cache: 'no-store' });
+    if (!r.ok) throw new Error('http ' + r.status);
+    const d = await r.json();
+    if (!d || !d.livros) throw new Error('arquivo');
+    await window.PVBiblia.guardar(sigla, d.livros);
+    BIBLIAS = BIBLIAS.filter(x => x.sigla !== sigla).concat([{ sigla, titulo: d.titulo || b.titulo, total: d.total || 0, data: agora() }]);
+    if (!VBIB) VBIB = sigla;
+    salvarListaBiblias();
+    aviso(`Bíblia ${sigla} pronta neste aparelho`, 4000);
+    fecharModal(); $('#btn-conta').click();
+    if ($('#pulpito').classList.contains('ativa') && pAtual) redesenharSermao();
+  } catch (e){
+    console.error(e);
+    aviso('Não consegui baixar a Bíblia. Tente de novo com internet.', 6000);
+    botao.disabled = false; botao.textContent = '⬇︎ Baixar';
+  }
 }
 async function removerBiblia(sigla){
   if (!confirm(`Remover a Bíblia ${sigla} deste aparelho?\n\nOs textos já guardados nos sermões continuam.`)) return;
