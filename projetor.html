@@ -129,13 +129,13 @@ body.com-aviso #aviso-on{display:inline}
 </div>
 
 <script>
-const VERSAO = '2.13.0';
+const VERSAO = '2.18.0';
 const { SB_URL, SB_KEY } = window.PV_CONFIG;
 const $ = s => document.querySelector(s);
 document.querySelectorAll('[data-versao]').forEach(e => e.textContent = 'v' + VERSAO);
 
 /* idioma: o mesmo escolhido no app (ou o idioma deste computador) */
-const IDIOMA = (() => { try { const v = localStorage.getItem('pv.idioma'); if (v === 'pt' || v === 'en') return v; } catch {} return /^pt/i.test(navigator.language || 'pt') ? 'pt' : 'en'; })();
+const IDIOMA = (() => { try { const v = localStorage.getItem('pv.idioma'); if (v === 'pt' || v === 'en' || v === 'es') return v; } catch {} const n = navigator.language || 'pt'; return /^pt/i.test(n) ? 'pt' : /^es/i.test(n) ? 'es' : 'en'; })();
 const EN = {
   'Projeção': 'Projection', 'Conectando…': 'Connecting…', 'Conectar': 'Connect', 'Tela cheia': 'Full screen', 'trocar': 'change', 'Código:': 'Code:',
   'Digite o': 'Type the', 'código do projetor': 'projector code', 'que aparece no Pregador Visual': 'shown in Pregador Visual',
@@ -153,13 +153,31 @@ const EN = {
   'Se esta tela estiver espelhada no telão, todos veem você digitar. Para digitar escondido, use o celular:': 'If this screen is mirrored on the projector, everyone sees you typing. To type privately, use your phone:',
   'Atualizar o projetor': 'Update the projector', 'Versão nova': 'New version', 'Atualizar agora': 'Update now'
 };
-const T = s => IDIOMA === 'en' && EN[s] ? EN[s] : s;
-if (IDIOMA === 'en'){
-  document.documentElement.lang = 'en'; document.title = 'Pregador Visual · Projection';
+const ES = {
+  'Projeção': 'Proyección', 'Conectando…': 'Conectando…', 'Conectar': 'Conectar', 'Tela cheia': 'Pantalla completa', 'trocar': 'cambiar', 'Código:': 'Código:',
+  'Digite o': 'Escriba el', 'código do projetor': 'código del proyector', 'que aparece no Pregador Visual': 'que aparece en Pregador Visual',
+  '(no púlpito, no botão Slides, ou em Minha conta).': '(en el púlpito, en el botón Diapositivas, o en Mi cuenta).',
+  'Deixe esta tela aberta no computador do data-show.': 'Deje esta pantalla abierta en la computadora del proyector.',
+  'Abra o sermão no Pregador Visual e toque num slide: ele aparece aqui.': 'Abra el sermón en Pregador Visual y toque una diapositiva: aparece aquí.',
+  'O código tem 6 letras/números. Confira no iPad.': 'El código tiene 6 letras/números. Revíselo en el iPad.',
+  'Aguardando o iPad…': 'Esperando el iPad…', 'iPad conectado': 'iPad conectado', 'Sem conexão com a internet': 'Sin conexión a internet',
+  'iPad desconectado · o último slide continua na tela': 'iPad desconectado · la última diapositiva sigue en la pantalla',
+  'Fundo claro/escuro': 'Fondo claro/oscuro',
+  'Nada chegou ainda? Se o pastor gerou um código novo, toque em “trocar” e digite o novo código.': '¿Todavía no llegó nada? Si el pastor generó un código nuevo, toque “cambiar” y escriba el código nuevo.', 'Tela cheia ': 'Pantalla completa',
+  'Aviso no telão': 'Aviso en la pantalla', '● no ar': '● al aire', 'Fechar': 'Cerrar', 'Velocidade': 'Velocidad', 'Lento': 'Lento', 'Normal': 'Normal', 'Rápido': 'Rápido',
+  'Repetir': 'Repetir', '1 vez': '1 vez', '3 vezes': '3 veces', 'Sem parar': 'Sin parar', 'Posição': 'Posición', 'No alto': 'Arriba', 'No rodapé': 'Abajo', 'Letra': 'Letra',
+  '▶ Mostrar aviso': '▶ Mostrar aviso', '■ Tirar aviso': '■ Quitar aviso', 'Aviso no telão (tecla A)': 'Aviso en la pantalla (tecla A)',
+  'Se esta tela estiver espelhada no telão, todos veem você digitar. Para digitar escondido, use o celular:': 'Si esta pantalla está duplicada en el proyector, todos lo ven escribir. Para escribir sin que lo vean, use el celular:',
+  'Atualizar o projetor': 'Actualizar el proyector', 'Versão nova': 'Versión nueva', 'Atualizar agora': 'Actualizar ahora'
+};
+const DIC = IDIOMA === 'en' ? EN : IDIOMA === 'es' ? ES : null;
+const T = s => DIC && DIC[s] ? DIC[s] : s;
+if (DIC){
+  document.documentElement.lang = IDIOMA; document.title = IDIOMA === 'es' ? 'Pregador Visual · Proyección' : 'Pregador Visual · Projection';
   const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
-  while ((n = w.nextNode())){ const k = n.nodeValue.trim(); if (k && EN[k]) n.nodeValue = n.nodeValue.replace(k, EN[k]); }
-  document.querySelectorAll('[title]').forEach(el => { const k = el.getAttribute('title'); if (EN[k]) el.setAttribute('title', EN[k]); });
-  const ta = document.getElementById('av-texto'); if (ta) ta.placeholder = 'E.g.: Attention: the car with plate ABC-1234 has its lights on.';
+  while ((n = w.nextNode())){ const k = n.nodeValue.trim(); if (k && DIC[k]) n.nodeValue = n.nodeValue.replace(k, DIC[k]); }
+  document.querySelectorAll('[title]').forEach(el => { const k = el.getAttribute('title'); if (DIC[k]) el.setAttribute('title', DIC[k]); });
+  const ta = document.getElementById('av-texto'); if (ta) ta.placeholder = IDIOMA === 'es' ? 'Ej.: Atención: el carro de placa ABC-123 tiene las luces encendidas.' : 'E.g.: Attention: the car with plate ABC-1234 has its lights on.';
 }
 
 /* tema (fundo das bordas e tela de espera) */

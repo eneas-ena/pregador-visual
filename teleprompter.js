@@ -434,7 +434,7 @@
     if (!navigator.onLine){ aviso('Sem internet: “Palavra a palavra” precisa de conexão. Use “Pela voz”.'); return false; }
     if (TP.rec) return true;
     const r = new SR();
-    r.lang = (typeof IDIOMA !== 'undefined' && IDIOMA === 'en') ? 'en-US' : 'pt-BR';
+    r.lang = typeof IDIOMA === 'undefined' ? 'pt-BR' : ({ en: 'en-US', es: 'es-CO' }[IDIOMA] || 'pt-BR');
     r.continuous = true; r.interimResults = true; r.maxAlternatives = 1;
     r.onresult = e => {
       let txt = ''; for (let i = Math.max(0, e.results.length - 2); i < e.results.length; i++) txt += ' ' + e.results[i][0].transcript;

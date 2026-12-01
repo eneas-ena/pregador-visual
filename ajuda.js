@@ -1,5 +1,5 @@
 // ============================================================
-// PREGADOR VISUAL — texto da Ajuda (português e inglês)
+// PREGADOR VISUAL — texto da Ajuda (português, inglês e espanhol)
 // ============================================================
 window.PV_AJUDA = {
 pt: `
@@ -256,6 +256,136 @@ en: `
 <details id="aj-creditos"><summary>Credits</summary>
 <p>The <b>teleprompter mode</b> was inspired by <b>Textream</b>, by Fatih Kadir Akın (github.com/f/textream), released under the MIT license. Pregador Visual does not use Textream's code: the teleprompter was written from scratch in JavaScript, following the same ideas (voice scrolling and word-by-word tracking).</p>
 <p>EPUB Bible reading: <b>fflate</b> library (MIT). Word import: <b>mammoth</b> (BSD). Word export: <b>docx</b> (MIT). PDF reading: <b>PDF.js</b> (Apache 2.0). Database: <b>Supabase</b> (MIT).</p>
+<p class="aj-lic"><b>Textream MIT License</b><br>Copyright (c) Fatih Kadir Akın<br><br>Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:<br><br>The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.<br><br>THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</p>
+</details>
+`
+,
+es: `
+<p class="aj-lead">Pregador Visual pone en una sola pantalla del iPad su sermón, los pasajes bíblicos, la hora, el cronómetro y las diapositivas del proyector. Toque un tema para abrirlo.</p>
+
+<details open><summary>Antes del culto (lista rápida)</summary>
+<ol>
+<li>Abra la app <b>con internet</b> algunas horas antes. Ella guarda en el dispositivo el sermón y las diapositivas.</li>
+<li>En la tarjeta del sermón, busque <b class="aj-ok">✓ Listo para predicar sin internet</b>. Si aparece <b class="aj-alerta">⚠ diapositivas que todavía no están en este dispositivo</b>, espere un poco con internet.</li>
+<li>Si va a proyectar, deje la computadora del proyector con la página del proyector abierta y en pantalla completa.</li>
+<li>En el engranaje, revise el tamaño de la letra y que la pantalla quede encendida.</li>
+</ol>
+<p>El sermón funciona sin internet. La <b>proyección</b> necesita internet en el iPad y en la computadora; sin ella, el panel de diapositivas le avisa y la proyección vuelve sola cuando vuelve la conexión.</p>
+</details>
+
+<details><summary>1. Crear la cuenta e instalar</summary>
+<ol>
+<li>En el iPad, abra <b>Safari</b> y entre a la dirección de la app.</li>
+<li>Toque <b>Crear cuenta</b>. Complete nombre, iglesia, correo y una contraseña (al menos 6 caracteres).</li>
+<li>Aparece la pantalla <b>Esperando aprobación</b>. Cuando el administrador la apruebe, toque <b>Verificar de nuevo</b>.</li>
+<li><b>Agregar a la pantalla de inicio:</b> en Safari, toque el botón Compartir (el cuadrado con una flecha) y elija <b>Agregar a inicio</b>.</li>
+<li>En el iPhone o la Mac, inicie sesión con el mismo correo y contraseña: sus sermones aparecen en todos los dispositivos.</li>
+</ol>
+</details>
+
+<details><summary>2. Preparar un sermón</summary>
+<ol>
+<li>Toque <b>Nuevo sermón</b> y complete el título, la fecha y el culto.</li>
+<li><b>Archivo de Word (.docx):</b> use <b>Título 1</b> para el título del sermón y <b>Título 2</b> para cada punto. Los resaltados, la negrita y las citas de Word se mantienen.</li>
+<li><b>Corregir texto:</b> para cambiar una palabra después de importar. Cambiar el archivo de Word borra los resaltados y notas hechos en la app.</li>
+<li><b>Pasajes bíblicos:</b> toque <b>Agregar pasaje</b>, escriba la referencia como aparece en el sermón (ej.: Filipenses 3:7-14) y pegue el texto. Marque la <b>Referencia principal</b>.</li>
+<li>La app muestra las referencias citadas que todavía no tienen texto; <b>Agregar estas referencias abajo</b> crea las líneas.</li>
+<li><b>Diapositivas (opcional):</b> elija el PDF de la presentación. Cada página se convierte en una diapositiva.</li>
+<li>Toque <b>Guardar</b>.</li>
+</ol>
+<p>Un pasaje que usted pega una vez queda en su biblioteca. Se reconocen referencias en español, portugués e inglés (Juan 3:16, Hechos 2:38, 1 Reyes 18:21). Solo las referencias con pasaje guardado se vuelven enlaces dorados.</p>
+</details>
+
+<details><summary>2b. Su Biblia en la app</summary>
+<p>En lugar de pegar cada pasaje, tenga una Biblia completa en la app:</p>
+<ol>
+<li><b>Reina-Valera 1909</b> (dominio público): en <b>Mi cuenta</b>, toque <b>⬇︎ Descargar</b> al lado de ella. Se descarga una sola vez y queda en el dispositivo.</li>
+<li><b>Otra Biblia que usted tenga en EPUB:</b> en <b>Mi cuenta</b>, toque <b>📖 Importar Biblia (EPUB)</b> y elija el archivo. La app revisa los libros y versículos y pide la sigla.</li>
+<li>En el sermón, basta escribir la referencia: el texto aparece solo. El botón <b>Agregar estas referencias abajo</b> completa todas las que faltan de una vez.</li>
+<li>Al guardar, las referencias citadas en el sermón que todavía no tienen texto se completan desde la Biblia.</li>
+<li>En el púlpito, una referencia sin pasaje guardado también se abre directamente desde la Biblia.</li>
+</ol>
+<p>El texto queda <b>solo en este dispositivo</b>; si usa iPad y Mac, descárguela o impórtela en los dos. En el cuadro del pasaje en el púlpito, los botones con las siglas cambian de versión al instante. Los EPUB con protección contra copia (DRM) no se pueden leer.</p>
+</details>
+
+<details><summary>3. En el púlpito</summary>
+<ul>
+<li><b>Cronómetro:</b> toque para iniciar o pausar; mantenga presionado 1 segundo para terminar. Azul hasta 30 min, amarillo de 30 a 40, naranja de 40 a 50, rojo después de 50.</li>
+<li><b>Pasaje bíblico:</b> toque una referencia dorada para abrir su texto. La referencia principal queda arriba.</li>
+<li><b>Resaltador</b> (pincel): Resaltado, Color de la letra o Subrayado, en 5 colores. Toque una frase para aplicar; toque de nuevo para quitar.</li>
+<li><b>Nota:</b> en la barra del resaltador, elija Nota y toque el lugar en el texto.</li>
+<li><b>Texto:</b> en la barra del resaltador, corrige el sermón allí mismo en el púlpito.</li>
+<li><b>Engranaje:</b> tamaño y tipo de letra, espacio entre líneas, alineación y notas.</li>
+<li><b>Control de presentación:</b> avanzar y retroceder pasan de un punto a otro. Para elegir el botón del cronómetro, use <b>Enseñar el botón del cronómetro</b>.</li>
+<li>Al terminar, la app muestra el tiempo total y el tiempo por punto, y lo guarda en el <b>Historial</b>.</li>
+</ul>
+</details>
+
+<details><summary>4. Mostrar diapositivas en el proyector</summary>
+<ol>
+<li>En <b>Mi cuenta</b> (ícono de persona), área Proyección, toque <b>Copiar</b> al lado de “Dirección con el código” y envíela a la computadora del proyector.</li>
+<li>En esa computadora, abra la dirección y haga clic en <b>Pantalla completa</b>. La próxima vez, basta abrir la misma página.</li>
+<li>En el iPad, abra el sermón y toque <b>Diapositivas</b>. Toque una miniatura para proyectarla; <b>Pantalla negra</b> apaga el proyector.</li>
+</ol>
+<p>El punto verde indica que el proyector está conectado. Si se cae la internet, la última diapositiva queda en la pantalla.</p>
+<p><b>Avisos en la pantalla</b> (una línea que corre arriba o abajo): quien está en la computadora presiona <b>A</b> (o el botón del megáfono que aparece al mover el mouse), escribe y toca <b>Mostrar aviso</b>. Si la computadora está duplicada en el proyector, es mejor usar un celular: en Mi cuenta › Proyección, copie el enlace <b>Avisos en la pantalla desde el celular</b> y envíelo a esa persona. Se puede elegir la velocidad, cuántas veces se repite, la posición y el tamaño de la letra.</p>
+<p><b>Diapositivas fijas al lado del texto</b> (iPad grande o computadora): en el panel de diapositivas, toque el botón de columna (al lado de “Pantalla negra”). El texto del sermón pasa a la izquierda y las diapositivas quedan abiertas a la derecha. Tóquelo de nuevo, o el botón Diapositivas, para soltarlas. La elección queda guardada en el dispositivo; en pantallas angostas (iPad vertical, celular) el botón no aparece.</p>
+</details>
+
+<details><summary>4b. Diapositivas automáticas (por marcas)</summary>
+<p>Las diapositivas pueden avanzar solas mientras el texto se desplaza. Para eso, marque en el sermón dónde entra cada diapositiva:</p>
+<ul>
+<li><b>En la app:</b> abra el resaltador, elija <b>▣ Diapositiva</b>, toque el lugar en el texto y elija la miniatura. Aparece una marca pequeña, como <b>▣ 3</b>. Un párrafo puede tener varias.</li>
+<li><b>En Word:</b> escriba <b>[slide 3]</b> en el lugar correcto. Se convierte en marca al importar.</li>
+</ul>
+<p>En el panel Diapositivas, elija <b>Automático por las marcas</b>. Cómo funciona:</p>
+<ul>
+<li>Solo cambia de diapositiva mientras el <b>cronómetro está corriendo</b> (desplazar el texto antes del culto no toca la pantalla).</li>
+<li>Una diapositiva entra cuando su marca llega a <b>un tercio de la altura de la pantalla</b>.</li>
+<li>Desplazar hacia atrás <b>no</b> retrocede la diapositiva. Para volver, toque la miniatura o la marca.</li>
+<li>Tocar una miniatura o una marca la proyecta enseguida; el modo automático sigue desde la marca siguiente.</li>
+<li><b>Pantalla negra</b> pausa el modo automático.</li>
+</ul>
+<p>La marca de la diapositiva que está en la pantalla se vuelve dorada. Las marcas no aparecen al imprimir ni en Word, a menos que marque esa opción.</p>
+</details>
+
+<details><summary>5. Imprimir, compartir y guardar</summary>
+<p>En la tarjeta del sermón, toque <b>⋯</b>:</p>
+<ul>
+<li><b>Imprimir o compartir (PDF / Word):</b> elija si mantiene resaltados, notas y pasajes bíblicos. En el iPad, obtenga el PDF con el botón Compartir de la pantalla de impresión.</li>
+<li><b>Guardar una copia en el dispositivo:</b> un archivo con el sermón completo; el sermón sigue en la app.</li>
+<li><b>Archivar:</b> guarda el archivo y quita el sermón de la app, liberando espacio de diapositivas.</li>
+</ul>
+<p><b>Copia de seguridad:</b> en Mi cuenta, <b>Copia completa</b> o <b>Copia sin las diapositivas</b>. Para traerla de vuelta, <b>Restaurar</b>.</p>
+</details>
+
+<details><summary>6. Cuenta y preguntas</summary>
+<ul>
+<li><b>Olvidó la contraseña:</b> en la pantalla de inicio de sesión, toque <b>Olvidé mi contraseña</b> y abra el enlace del correo en el mismo dispositivo.</li>
+<li><b>Espacio:</b> Mi cuenta muestra el espacio usado por las diapositivas. Si se acaba, archive sermones antiguos.</li>
+<li><b>Sin internet:</b> los cambios se envían solos cuando vuelve la conexión.</li>
+<li><b>Versión:</b> el número aparece al lado del nombre de la app. Si no cambió después de un aviso de actualización, cierre y abra la app de nuevo.</li>
+<li><b>Dos pastores, un iPad:</b> cada uno inicia sesión con su propia cuenta; para cambiar, Mi cuenta › Cerrar sesión.</li>
+<li><b>Idioma:</b> Mi cuenta › Idioma, o el botón de idioma en la pantalla de inicio de sesión.</li>
+<li><b>Modo claro u oscuro:</b> el sol o la luna arriba en la pantalla.</li>
+</ul>
+<p>¿Otras preguntas? Hable con el administrador de Pregador Visual.</p>
+</details>
+<details class="so-admin"><summary>7. Teleprompter (beta)</summary>
+<p>En el púlpito, toque el botón del teleprompter (al lado del resaltador). El texto se agranda, con una <b>franja de lectura</b>; la hora y el cronómetro siguen arriba. Toque ▶ para empezar.</p>
+<ul>
+<li><b>Constante:</b> se desplaza a velocidad fija. Ajuste con − y +.</li>
+<li><b>Por la voz:</b> se desplaza mientras usted habla y se detiene cuando hace silencio. Solo escucha el volumen, así que funciona sin internet. La etiqueta al lado del cronómetro se pone verde cuando lo escucha. Antes del culto, use <b>Calibrar en silencio</b> en los Ajustes. Allí también está el medidor <b>Micrófono ahora</b>: toque <b>Probar</b> y hable; la barra se pone verde cuando pasa la marca dorada (el punto donde la app lo cuenta como voz).</li>
+<li><b>Palabra por palabra (experimental):</b> el iPad reconoce su voz y destaca la palabra que está leyendo. Necesita internet. Se puede perder con nombres bíblicos o cuando usted sale del texto; entonces avanza despacio hasta encontrar el texto otra vez.</li>
+<li><b>Toques en el texto:</b> el tercio de arriba retrocede, el medio pausa/continúa, el tercio de abajo avanza. El control remoto (flechas) también funciona.</li>
+<li><b>Ajustes:</b> tamaño de letra, color del destacado, posición de la franja, pantalla completa, sensibilidad del micrófono y espejado (solo para vidrio reflector).</li>
+<li>La franja de lectura también dispara las <b>diapositivas automáticas</b>.</li>
+</ul>
+<p>La primera vez, el iPad pide permiso para el micrófono. Si lo negó por error: Ajustes del iPad › Safari › Micrófono.</p>
+</details>
+<details id="aj-creditos"><summary>Créditos</summary>
+<p>El <b>modo teleprompter</b> se inspiró en <b>Textream</b>, de Fatih Kadir Akın (github.com/f/textream), publicado bajo la licencia MIT. Pregador Visual no usa el código de Textream: el teleprompter fue escrito desde cero en JavaScript, siguiendo las mismas ideas (desplazamiento por voz y seguimiento palabra por palabra).</p>
+<p>Lectura de Biblias en EPUB: biblioteca <b>fflate</b> (MIT). Importación de Word: <b>mammoth</b> (BSD). Exportación a Word: <b>docx</b> (MIT). Lectura de PDF: <b>PDF.js</b> (Apache 2.0). Base de datos: <b>Supabase</b> (MIT). Biblias de dominio público: <b>eBible.org</b>.</p>
 <p class="aj-lic"><b>Textream MIT License</b><br>Copyright (c) Fatih Kadir Akın<br><br>Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:<br><br>The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.<br><br>THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</p>
 </details>
 `

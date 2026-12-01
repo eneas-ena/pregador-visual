@@ -81,13 +81,13 @@ textarea:focus,input:focus{outline:none;border-color:var(--ouro)}
   </section>
 </main>
 <script>
-const VERSAO = '2.9.4';
+const VERSAO = '2.18.0';
 const { SB_URL, SB_KEY } = window.PV_CONFIG;
 const $ = s => document.querySelector(s);
 document.querySelectorAll('[data-versao]').forEach(e => e.textContent = 'v' + VERSAO);
 
 /* idioma: o do app neste aparelho, senão o do celular */
-const IDIOMA = (() => { try { const v = localStorage.getItem('pv.idioma'); if (v === 'pt' || v === 'en') return v; } catch {} return /^pt/i.test(navigator.language || 'pt') ? 'pt' : 'en'; })();
+const IDIOMA = (() => { try { const v = localStorage.getItem('pv.idioma'); if (v === 'pt' || v === 'en' || v === 'es') return v; } catch {} const n = navigator.language || 'pt'; return /^pt/i.test(n) ? 'pt' : /^es/i.test(n) ? 'es' : 'en'; })();
 const EN = { 'Avisos no telão': 'Screen notices', 'Código do projetor': 'Projector code', 'O mesmo código que aparece na tela do projetor e no Pregador Visual do pastor.': "The same code shown on the projector screen and in the pastor's Pregador Visual.",
   'Conectar': 'Connect', 'Conectando…': 'Connecting…', 'Código': 'Code', 'trocar': 'change', 'Texto do aviso': 'Notice text', 'Velocidade': 'Speed', 'Lento': 'Slow', 'Normal': 'Normal', 'Rápido': 'Fast',
   'Repetir': 'Repeat', '1 vez': 'Once', '3 vezes': '3 times', 'Sem parar': 'Nonstop', 'Posição': 'Position', 'No alto': 'Top', 'No rodapé': 'Bottom', 'Tamanho da letra': 'Font size',
@@ -95,13 +95,21 @@ const EN = { 'Avisos no telão': 'Screen notices', 'Código do projetor': 'Proje
   'Projetor conectado': 'Projector connected', 'Procurando o projetor…': 'Looking for the projector…', 'O projetor não respondeu. Confira se a página do projetor está aberta no notebook.': 'The projector did not answer. Check that the projector page is open on the laptop.',
   'Sem conexão com a internet': 'No internet connection', '✓ O aviso está no telão': '✓ The notice is on screen', '✓ Aviso retirado': '✓ Notice removed', 'Enviando…': 'Sending…',
   'O código tem 6 letras/números.': 'The code has 6 letters/numbers.', 'Escreva o aviso primeiro.': 'Write the notice first.' };
-const T = s => IDIOMA === 'en' && EN[s] ? EN[s] : s;
-if (IDIOMA === 'en'){
-  document.documentElement.lang = 'en'; document.title = 'Pregador Visual · Notices';
+const ES = { 'Avisos no telão': 'Avisos en la pantalla', 'Código do projetor': 'Código del proyector', 'O mesmo código que aparece na tela do projetor e no Pregador Visual do pastor.': 'El mismo código que aparece en la pantalla del proyector y en el Pregador Visual del pastor.',
+  'Conectar': 'Conectar', 'Conectando…': 'Conectando…', 'Código': 'Código', 'trocar': 'cambiar', 'Texto do aviso': 'Texto del aviso', 'Velocidade': 'Velocidad', 'Lento': 'Lento', 'Normal': 'Normal', 'Rápido': 'Rápido',
+  'Repetir': 'Repetir', '1 vez': '1 vez', '3 vezes': '3 veces', 'Sem parar': 'Sin parar', 'Posição': 'Posición', 'No alto': 'Arriba', 'No rodapé': 'Abajo', 'Tamanho da letra': 'Tamaño de letra',
+  'Pequena': 'Pequeña', 'Média': 'Mediana', 'Grande': 'Grande', '▶ Mostrar no telão': '▶ Mostrar en la pantalla', '■ Tirar': '■ Quitar', 'Modo claro/escuro': 'Modo claro/oscuro',
+  'Projetor conectado': 'Proyector conectado', 'Procurando o projetor…': 'Buscando el proyector…', 'O projetor não respondeu. Confira se a página do projetor está aberta no notebook.': 'El proyector no respondió. Revise que la página del proyector esté abierta en la computadora.',
+  'Sem conexão com a internet': 'Sin conexión a internet', '✓ O aviso está no telão': '✓ El aviso está en la pantalla', '✓ Aviso retirado': '✓ Aviso quitado', 'Enviando…': 'Enviando…',
+  'O código tem 6 letras/números.': 'El código tiene 6 letras/números.', 'Escreva o aviso primeiro.': 'Escriba el aviso primero.' };
+const DIC = IDIOMA === 'en' ? EN : IDIOMA === 'es' ? ES : null;
+const T = s => DIC && DIC[s] ? DIC[s] : s;
+if (DIC){
+  document.documentElement.lang = IDIOMA; document.title = IDIOMA === 'es' ? 'Pregador Visual · Avisos' : 'Pregador Visual · Notices';
   const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
-  while ((n = w.nextNode())){ const k = n.nodeValue.trim(); if (k && EN[k]) n.nodeValue = n.nodeValue.replace(k, EN[k]); }
-  document.querySelectorAll('[title]').forEach(el => { const k = el.getAttribute('title'); if (EN[k]) el.setAttribute('title', EN[k]); });
-  $('#texto').placeholder = 'E.g.: Attention: the car with plate ABC-1234 has its lights on.';
+  while ((n = w.nextNode())){ const k = n.nodeValue.trim(); if (k && DIC[k]) n.nodeValue = n.nodeValue.replace(k, DIC[k]); }
+  document.querySelectorAll('[title]').forEach(el => { const k = el.getAttribute('title'); if (DIC[k]) el.setAttribute('title', DIC[k]); });
+  $('#texto').placeholder = IDIOMA === 'es' ? 'Ej.: Atención: el carro de placa ABC-123 tiene las luces encendidas.' : 'E.g.: Attention: the car with plate ABC-1234 has its lights on.';
 }
 
 /* tema sol/lua */

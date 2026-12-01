@@ -17,6 +17,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
 <script src="config.js"></script>
 <script src="traducao-en.js"></script>
+<script src="traducao-es.js"></script>
 <script src="ajuda.js"></script>
 <script src="fflate.min.js"></script>
 <script src="biblia.js"></script>
@@ -415,6 +416,10 @@ li > .nota-linha{margin:.3em 0}
 .acesso-abas button{padding:10px;font-weight:600;color:var(--txt2)}
 .acesso-abas button.on{background:var(--ouro);color:#0F1B33}
 .idioma-bt{padding:8px 12px;font-size:14px}
+/* v2.18: escolha de idioma (Português / English / Español) */
+.idioma-menu{position:absolute;z-index:80;display:flex;flex-direction:column;min-width:150px;padding:6px;border-radius:12px;background:var(--card);border:1px solid var(--linha);box-shadow:var(--sombra)}
+.idioma-menu button{padding:10px 12px;border-radius:8px;text-align:left;font-size:15px;font-weight:600}
+.idioma-menu button.on{background:var(--ouro);color:#0F1B33}
 .acesso-erro{color:var(--perigo);font-size:14px;min-height:1em}
 .acesso-link{color:var(--ouro);font-size:14px;text-decoration:underline;align-self:center}
 .acesso-msg{color:var(--txt2);font-size:16px;line-height:1.55;text-align:center}
@@ -831,13 +836,14 @@ li > .nota-linha{margin:.3em 0}
 /* ============================================================
    PREGADOR VISUAL — púlpito digital para vários pastores
    ============================================================ */
-const VERSAO = '2.17.0';
+const VERSAO = '2.18.0';
 
 // Banco de dados: tudo vem do config.js (já preenchido)
 const { SB_URL, SB_KEY, SCHEMA, BUCKET } = window.PV_CONFIG;
 
 // Idioma das telas: escolhido pelo pastor ou, na primeira vez, o idioma do aparelho
-const IDIOMA = (() => { try { const v = localStorage.getItem('pv.idioma'); if (v === 'pt' || v === 'en') return v; } catch {} return /^pt/i.test(navigator.language || 'pt') ? 'pt' : 'en'; })();
+const IDIOMA = (() => { try { const v = localStorage.getItem('pv.idioma'); if (v === 'pt' || v === 'en' || v === 'es') return v; } catch {} const n = navigator.language || 'pt'; return /^pt/i.test(n) ? 'pt' : /^es/i.test(n) ? 'es' : 'en'; })();
+const IDIOMAS = [['pt', 'Português'], ['en', 'English'], ['es', 'Español']];
 // Pastor conectado neste aparelho (guardado para abrir mesmo sem internet)
 let USUARIO = null;
 try { USUARIO = JSON.parse(localStorage.getItem('pv.usuario') || 'null'); } catch {}
@@ -853,16 +859,17 @@ function aviso(msg, ms = 2600){ const a = $('#aviso'); a.textContent = msg; a.cl
 function lerLS(k, padrao){ try { const v = localStorage.getItem(k); return v == null ? padrao : JSON.parse(v); } catch { return padrao; } }
 function gravarLS(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 
-/* ===================== IDIOMA (Português / English) ===================== */
-// As telas são escritas em português; em inglês, cada texto que aparece é trocado pela tradução.
+/* ===================== IDIOMA (Português / English / Español) ===================== */
+// As telas são escritas em português; em inglês ou espanhol, cada texto que aparece é trocado pela tradução.
 // O conteúdo do pastor (sermão, notas, títulos, textos bíblicos) nunca é traduzido.
-const EN = window.PV_EN || { exato: {}, padroes: [] };
-const LOCALE = IDIOMA === 'en' ? 'en-US' : 'pt-BR';
-const t = k => IDIOMA === 'en' && EN.exato[k] !== undefined ? EN.exato[k] : k;
+const EN = (IDIOMA === 'en' ? window.PV_EN : IDIOMA === 'es' ? window.PV_ES : null) || { exato: {}, padroes: [] };   // dicionário do idioma escolhido
+const TRADUZ = IDIOMA !== 'pt';
+const LOCALE = IDIOMA === 'en' ? 'en-US' : IDIOMA === 'es' ? 'es-CO' : 'pt-BR';
+const t = k => TRADUZ && EN.exato[k] !== undefined ? EN.exato[k] : k;
 const NAO_TRADUZIR_ATR = '#conteudo, #ed-previa, #impressao';
 const NAO_TRADUZIR = '#ajuda-corpo, #conteudo, #ed-previa, #ct-corpo, #ct-ref, #p-titulo, #p-base-ref, #p-base-ref2, #menu-topicos, #impressao, #balao, .nota-linha, #sl-grade, .cartao h3, .hist-tit, .adm-cartao h3 > span:first-child, #ns-email, textarea, script, style';
 function traduzir(txt){
-  if (IDIOMA !== 'en' || !txt) return txt;
+  if (!TRADUZ || !txt) return txt;
   const k = txt.trim(); if (!k) return txt;
   let r = EN.exato[k];
   if (r === undefined){
@@ -890,8 +897,8 @@ function traduzirArvore(raiz){
   const w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT);
   let n; while ((n = w.nextNode())) traduzirNo(n);
 }
-if (IDIOMA === 'en'){
-  document.documentElement.lang = 'en';
+if (TRADUZ){
+  document.documentElement.lang = IDIOMA;
   traduzirArvore(document.body);
   new MutationObserver(ms => ms.forEach(m => {
     if (m.type === 'characterData') traduzirNo(m.target);
@@ -901,9 +908,10 @@ if (IDIOMA === 'en'){
   const _confirm = window.confirm.bind(window), _alert = window.alert.bind(window);
   window.confirm = m => _confirm(traduzirMsg(m));
   window.alert = m => _alert(traduzirMsg(m));
-  // sugestões de culto em inglês
+  // sugestões de culto no idioma escolhido
   const dl = document.getElementById('cultos');
-  if (dl) dl.innerHTML = ['Morning', 'Afternoon', 'Evening', 'Bible study', 'Communion'].map(v => `<option value="${v}">`).join('');
+  const CULTOS = { en: ['Morning', 'Afternoon', 'Evening', 'Bible study', 'Communion'], es: ['Mañana', 'Tarde', 'Noche', 'Estudio bíblico', 'Santa Cena'] };
+  if (dl && CULTOS[IDIOMA]) dl.innerHTML = CULTOS[IDIOMA].map(v => `<option value="${v}">`).join('');
 }
 function trocarIdioma(l){ try { localStorage.setItem('pv.idioma', l); } catch {} location.reload(); }
 
@@ -929,9 +937,20 @@ async function textoDaBiblia(refTxt){
   const r = parseRef(refTxt); if (!r) return '';
   try { return await window.PVBiblia.texto(VBIB, r); } catch { return ''; }
 }
+// botão de idioma nas telas de entrada: mostra o idioma atual e abre a lista dos três
 document.querySelectorAll('[data-idioma]').forEach(b => {
-  b.textContent = IDIOMA === 'en' ? 'Português' : 'English';
-  b.addEventListener('click', () => trocarIdioma(IDIOMA === 'en' ? 'pt' : 'en'));
+  b.textContent = '🌐 ' + IDIOMAS.find(([c]) => c === IDIOMA)[1];
+  b.addEventListener('click', e => {
+    e.stopPropagation();
+    document.querySelectorAll('.idioma-menu').forEach(m => m.remove());
+    const m = document.createElement('div'); m.className = 'idioma-menu';
+    m.innerHTML = IDIOMAS.map(([c, n]) => `<button class="${c === IDIOMA ? 'on' : ''}" data-l="${c}">${n}</button>`).join('');
+    const r = b.getBoundingClientRect();
+    m.style.left = (r.left + scrollX) + 'px'; m.style.top = (r.bottom + scrollY + 6) + 'px';
+    m.addEventListener('click', ev => { const x = ev.target.closest('[data-l]'); if (x && x.dataset.l !== IDIOMA) trocarIdioma(x.dataset.l); m.remove(); });
+    document.body.appendChild(m);
+    setTimeout(() => document.addEventListener('click', () => m.remove(), { once: true }), 0);
+  });
 });
 
 // chave normalizada da referência: "Fp 3:7-14" -> "fp3.7-14"
@@ -1100,7 +1119,7 @@ const semAcento = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowe
 const NOME_LIVRO = {}; Object.entries(LIVROS).forEach(([id, ns]) => ns.forEach(n => NOME_LIVRO[n] = id));
 Object.entries(LIVROS_EN).forEach(([id, ns]) => ns.forEach(n => { if (!NOME_LIVRO[n]) NOME_LIVRO[n] = id; }));
 Object.entries(LIVROS_ES).forEach(([id, ns]) => ns.forEach(n => { if (!NOME_LIVRO[n]) NOME_LIVRO[n] = id; }));
-if (IDIOMA === 'en') NOME_LIVRO.jn = 'jo';        // em inglês, "Jn" é João (em português é Jonas)
+if (IDIOMA === 'en' || IDIOMA === 'es') NOME_LIVRO.jn = 'jo';        // em inglês e espanhol, "Jn" é João (em português é Jonas)
 const RE_REF = (() => {
   const classes = { a:'[aáàâã]', e:'[eéêè]', i:'[iíî]', o:'[oóôõ]', u:'[uúü]', c:'[cç]' };
   const alt = Object.keys(NOME_LIVRO).sort((a, b) => b.length - a.length).map(n => n.replace(/[aeiouc]/g, ch => classes[ch]).replace(/ /g, '\\s+')).join('|');
@@ -1863,7 +1882,7 @@ $('#btn-conta').addEventListener('click', async () => {
     </div>
     <div class="conta-linha" style="align-items:center"><span>App · v${VERSAO}</span><button class="btn" onclick="atualizarApp()">🔄 Atualizar app</button></div>
     <div class="conta-linha" style="align-items:center"><span>Idioma / Language</span>
-      <div class="seg" style="min-width:220px"><button class="${IDIOMA === 'pt' ? 'on' : ''}" onclick="trocarIdioma('pt')">Português</button><button class="${IDIOMA === 'en' ? 'on' : ''}" onclick="trocarIdioma('en')">English</button></div></div>
+      <div class="seg" style="min-width:300px">${IDIOMAS.map(([c, n]) => `<button class="${IDIOMA === c ? 'on' : ''}" onclick="trocarIdioma('${c}')">${n}</button>`).join('')}</div></div>
     <div class="conta-linha" style="display:block"><span>Backup e restauração</span>
       <p class="dica" style="margin:6px 0 10px">${lerLS(K('ultimoBackup'), null) ? 'Último backup neste aparelho: ' + new Date(lerLS(K('ultimoBackup'))).toLocaleDateString(LOCALE) : 'Nenhum backup feito neste aparelho ainda.'}</p>
       <div class="menu-opcoes">
