@@ -843,7 +843,7 @@ li > .nota-linha{margin:.3em 0}
 /* ============================================================
    PREGADOR VISUAL — púlpito digital para vários pastores
    ============================================================ */
-const VERSAO = '2.19.0';
+const VERSAO = '2.19.1';
 
 // Banco de dados: tudo vem do config.js (já preenchido)
 const { SB_URL, SB_KEY, SCHEMA, BUCKET } = window.PV_CONFIG;
@@ -2752,12 +2752,26 @@ async function pintarCaixa(sigla){
    Por enquanto, só para o administrador. */
 const MSG_ON = () => !!(USUARIO && USUARIO.admin);
 const OT_LIVROS = 'gn ex lv nm dt js jz rt 1sm 2sm 1rs 2rs 1cr 2cr ed ne et jb sl pv ec ct is jr lm ez dn os jl am ob jn mq na hc sf ag zc ml mt mc lc jo at rm 1co 2co gl ef fp cl 1ts 2ts 1tm 2tm tt fm hb tg 1pe 2pe 1jo 2jo 3jo jd ap'.split(' ');
+// v2.19.1: nomes em inglês (o formato com número do livro só é garantido no iPhone/iPad; com o nome funciona também no Mac)
+const OT_NOMES = ['genesis','exodus','leviticus','numbers','deuteronomy','joshua','judges','ruth','1 samuel','2 samuel','1 kings','2 kings','1 chronicles','2 chronicles','ezra','nehemiah','esther','job','psalms','proverbs','ecclesiastes','song of solomon','isaiah','jeremiah','lamentations','ezekiel','daniel','hosea','joel','amos','obadiah','jonah','micah','nahum','habakkuk','zephaniah','haggai','zechariah','malachi','matthew','mark','luke','john','acts','romans','1 corinthians','2 corinthians','galatians','ephesians','philippians','colossians','1 thessalonians','2 thessalonians','1 timothy','2 timothy','titus','philemon','hebrews','james','1 peter','2 peter','1 john','2 john','3 john','jude','revelation'];
 // link que abre a passagem no app Olive Tree (onde a A Mensagem oficial da Editora Vida é vendida)
 function linkOliveTree(refTxt){
   const r = parseRef(refTxt); if (!r) return '';
-  const n = OT_LIVROS.indexOf(r.livro) + 1; if (!n) return '';
-  return `olivetree://bible/${n}.${r.cap}.${(r.faixas[0] || [1])[0]}`;
+  const i = OT_LIVROS.indexOf(r.livro); if (i < 0) return '';
+  return `olivetree://bible/${encodeURIComponent(OT_NOMES[i])}.${r.cap}.${(r.faixas[0] || [1])[0]}`;
 }
+// se o app Olive Tree não abrir em 2 segundos (não instalado), avisa em vez de ficar sem resposta
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[href^="olivetree:"]'); if (!a) return;
+  let saiu = false;
+  const marca = () => { saiu = true; };
+  window.addEventListener('blur', marca, { once: true });
+  document.addEventListener('visibilitychange', marca, { once: true });
+  setTimeout(() => {
+    window.removeEventListener('blur', marca); document.removeEventListener('visibilitychange', marca);
+    if (!saiu && document.visibilityState === 'visible') aviso('O app Olive Tree não abriu. Ele precisa estar instalado neste aparelho, com A Mensagem comprada dentro dele.', 7000);
+  }, 2000);
+}, true);
 // chave pela referência entendida (livro, capítulo, versículos): "Ef 2.8" e "Efésios 2:8" são a mesma
 const chaveMsg = refTxt => { const r = parseRef(refTxt); return r ? r.chave.replace(/\s+/g, '') : chaveRef(refTxt); };
 async function msgDe(refTxt){ try { const m = await dbPegar('mensagem', chaveMsg(refTxt)); return m && !m.excluido && m.texto ? m : null; } catch { return null; } }
