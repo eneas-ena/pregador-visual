@@ -843,7 +843,7 @@ li > .nota-linha{margin:.3em 0}
 /* ============================================================
    PREGADOR VISUAL — púlpito digital para vários pastores
    ============================================================ */
-const VERSAO = '2.19.2';
+const VERSAO = '2.19.3';
 
 // Banco de dados: tudo vem do config.js (já preenchido)
 const { SB_URL, SB_KEY, SCHEMA, BUCKET } = window.PV_CONFIG;
@@ -2761,11 +2761,9 @@ function linkOliveTree(refTxt){
   return `olivetree://bible/${encodeURIComponent(OT_NOMES[i])}.${r.cap}.${(r.faixas[0] || [1])[0]}`;
 }
 // se o app Olive Tree não abrir em 2 segundos (não instalado), avisa em vez de ficar sem resposta
-// v2.19.2: o Olive Tree atual abre, mas não vai à passagem (nem no iPad nem no Mac).
-// Por isso o botão também copia a referência: no Olive Tree, é só tocar na lupa e colar.
+// v2.19.3: o Olive Tree atual abre, mas não vai à passagem; lá o pastor escolhe livro, capítulo e versículo pela tabela
 document.addEventListener('click', e => {
   const a = e.target.closest('a[href^="olivetree:"]'); if (!a) return;
-  if (ctAtual && navigator.clipboard) navigator.clipboard.writeText(ctAtual.ref).then(() => aviso(`Referência copiada (${ctAtual.ref}): no Olive Tree, toque na lupa e cole`, 6000)).catch(() => {});
   let saiu = false;
   const marca = () => { saiu = true; };
   window.addEventListener('blur', marca, { once: true });
@@ -2789,11 +2787,11 @@ async function pintarMensagem(editar){
   $('#ct-ref').textContent = c.ref + ' · A Mensagem';
   $$('#ct-versoes .ct-v').forEach(b => b.classList.toggle('on', b.dataset.ctv === 'MSG'));
   const corpo = $('#ct-corpo');
-  const olive = ot ? `<a class="btn" href="${esc(ot)}" title="Abre o Olive Tree e copia a referência para colar na busca do app">📖 Abrir no Olive Tree</a>` : '';
+  const olive = ot ? `<a class="btn" href="${esc(ot)}" title="Abre o app Olive Tree">📖 Abrir no Olive Tree</a>` : '';
   if (m && !editar){
     corpo.innerHTML = `<div>${esc(m.texto)}</div><div class="msg-acoes"><button class="btn" data-msg="copiar">Copiar</button><button class="btn" data-msg="editar">Editar</button><button class="btn perigo" data-msg="apagar">Apagar</button>${olive}</div>`;
   } else {
-    corpo.innerHTML = `<div class="msg-ed"><p class="msg-dica">Digite aqui o trecho de <b>A Mensagem</b> para <b>${esc(c.ref)}</b>, a partir da sua Bíblia. Ele fica salvo para as próximas vezes. Use só os versículos que vai citar: o texto tem direitos autorais. O botão do Olive Tree abre o app e copia a referência: lá, toque na lupa e cole.</p>
+    corpo.innerHTML = `<div class="msg-ed"><p class="msg-dica">Digite aqui o trecho de <b>A Mensagem</b> para <b>${esc(c.ref)}</b>, a partir da sua Bíblia. Ele fica salvo para as próximas vezes. Use só os versículos que vai citar: o texto tem direitos autorais. O botão do Olive Tree abre o app: lá, toque na referência no alto do texto e escolha livro, capítulo e versículo.</p>
       <textarea id="msg-txt" placeholder="Texto de A Mensagem…">${esc(m ? m.texto : '')}</textarea></div>
       <div class="msg-acoes"><button class="btn prim" data-msg="salvar">Salvar</button>${m ? '<button class="btn" data-msg="cancelar">Cancelar</button>' : ''}${olive}</div>`;
     setTimeout(() => { const t = $('#msg-txt'); if (t && !m) t.focus(); }, 50);
