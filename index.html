@@ -385,6 +385,13 @@ li > .nota-linha{margin:.3em 0}
 #ct-versoes:empty{display:none}
 .ct-v{font:inherit;font-size:13px;font-weight:700;letter-spacing:.04em;padding:6px 10px;border-radius:999px;border:1.5px solid var(--linha);background:transparent;color:var(--txt2);cursor:pointer}
 .ct-v.on{background:var(--ouro);border-color:var(--ouro);color:#0F1B33}
+/* v2.19: A Mensagem (texto digitado pelo pastor) */
+.ct-v.msg{border-style:dashed}
+.msg-ed textarea{width:100%;min-height:180px;font:inherit;font-size:.8em;line-height:1.5;padding:10px 12px;border-radius:10px;border:1.5px solid var(--linha);background:var(--card);color:var(--txt);resize:vertical}
+.msg-dica{font-size:.55em;color:var(--txt2);line-height:1.4;margin:0 0 10px}
+.msg-acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;font-size:15px}
+.msg-acoes .btn{padding:8px 12px}
+.msg-acoes a.btn{color:inherit;text-decoration:none}
 .ct-corpo{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 22px 20px;font-size:var(--gfs,24px);line-height:1.55;white-space:pre-wrap;cursor:pointer}
 .faltam{border:1.5px solid var(--t-laranja);background:rgba(245,153,74,.10);border-radius:12px;padding:12px 14px;margin-bottom:12px;font-size:14.5px;line-height:1.5}
 .faltam b{color:var(--t-laranja)}
@@ -836,7 +843,7 @@ li > .nota-linha{margin:.3em 0}
 /* ============================================================
    PREGADOR VISUAL — púlpito digital para vários pastores
    ============================================================ */
-const VERSAO = '2.18.0';
+const VERSAO = '2.19.0';
 
 // Banco de dados: tudo vem do config.js (já preenchido)
 const { SB_URL, SB_KEY, SCHEMA, BUCKET } = window.PV_CONFIG;
@@ -978,12 +985,13 @@ function abrirDB(){
   if (_db) return Promise.resolve(_db);
   return new Promise((ok, erro) => {
     if (!USUARIO) return erro(new Error('sem usuário'));
-    const r = indexedDB.open('pregador-visual-' + USUARIO.id, 3);
+    const r = indexedDB.open('pregador-visual-' + USUARIO.id, 4);
     r.onupgradeneeded = () => {
       const d = r.result;
       if (!d.objectStoreNames.contains('sermoes')) d.createObjectStore('sermoes', { keyPath: 'id' });
       if (!d.objectStoreNames.contains('textos')) d.createObjectStore('textos', { keyPath: 'chave' });
       if (!d.objectStoreNames.contains('pregacoes')) d.createObjectStore('pregacoes', { keyPath: 'id' });
+      if (!d.objectStoreNames.contains('mensagem')) d.createObjectStore('mensagem', { keyPath: 'chave' });   // v2.19: textos de A Mensagem digitados pelo pastor
       if (!d.objectStoreNames.contains('slides')){ const st = d.createObjectStore('slides', { keyPath: 'chave' }); st.createIndex('sermao', 'sermao_id'); }
     };
     r.onsuccess = () => { _db = r.result; ok(_db); };
@@ -1018,7 +1026,8 @@ const limpar = o => { const c = { ...o, user_id: USUARIO.id }; delete c._pendent
 const TABELAS = [
   { loja: 'sermoes',   chave: 'id' },
   { loja: 'textos',    chave: 'user_id,chave' },
-  { loja: 'pregacoes', chave: 'id' }
+  { loja: 'pregacoes', chave: 'id' },
+  { loja: 'mensagem',  chave: 'user_id,chave', so: () => MSG_ON() }     // v2.19: só para quem usa A Mensagem (por enquanto, o administrador)
 ];
 async function sincTabela({ loja, chave }){
   const h = await cab();
@@ -1030,7 +1039,7 @@ async function sincTabela({ loja, chave }){
     await dbGravar(loja, pend.map(x => ({ ...x, _pendente: false })));
   }
   // 2) baixa o que está na nuvem (outros aparelhos do mesmo pastor)
-  chave = loja === 'textos' ? 'chave' : chave;
+  chave = loja === 'textos' || loja === 'mensagem' ? 'chave' : chave;
   const r = await fetch(`${SB_URL}/rest/v1/${loja}?select=*`, { headers: h });
   if (!r.ok) throw new Error('baixar ' + loja + ' ' + r.status + ' ' + await r.text());
   const nuvem = await r.json();
@@ -1045,6 +1054,7 @@ async function sincronizar(){
   sincronizando = true; statusSinc('', 'Sincronizando…');
   let falhas = 0, mudou = 0;
   for (const t of TABELAS){
+    if (t.so && !t.so()) continue;
     try { mudou += await sincTabela(t); }
     catch (e) {
       console.error(e); falhas++;
@@ -1053,6 +1063,7 @@ async function sincronizar(){
       if (m.includes('SEM_SESSAO')){ sincronizando = false; statusSinc('pend', 'Entre de novo na conta'); verificarConta(); return; }
       if (m.includes('PGRST106')){ aviso('O schema "pregador" ainda não está liberado no Supabase (Exposed schemas).', 6000); break; }
       if (m.includes('PGRST204') && m.includes('tinta')){ aviso('Falta rodar no Supabase o SQL da caneta (coluna “tinta”). As marcações ficam guardadas neste aparelho até lá.', 8000); break; }
+      if (m.startsWith('mensagem') || m.includes('baixar mensagem')){ if (/PGRST205|42P01/.test(m)) aviso('Falta rodar no Supabase o SQL da A Mensagem (schema-v2.19.sql). Os textos ficam guardados neste aparelho até lá.', 8000); continue; }
       if (m.includes('PGRST205') || m.includes('42P01')){ aviso('Falta rodar o schema.sql no Supabase.', 6000); break; }
       if (m.includes('42501') || m.includes('row-level')){ verificarConta(); break; }
     }
@@ -1064,7 +1075,7 @@ async function sincronizar(){
 }
 async function mostrarPendencias(){
   if (!USUARIO) return;
-  let p = false; for (const t of TABELAS) if ((await dbTodos(t.loja)).some(x => x._pendente)) p = true;
+  let p = false; for (const t of TABELAS) if ((!t.so || t.so()) && (await dbTodos(t.loja)).some(x => x._pendente)) p = true;
   statusSinc(p ? 'pend' : 'off', p ? 'Sem internet · envio pendente' : 'Sem internet · tudo salvo no aparelho');
 }
 window.addEventListener('online', sincronizar);
@@ -1880,6 +1891,8 @@ $('#btn-conta').addEventListener('click', async () => {
       <button class="btn" id="bb-importar" style="margin-top:10px;width:100%;justify-content:center">📖 Importar Bíblia (EPUB)</button>
       <p class="dica" style="margin-top:6px">Use uma Bíblia que você adquiriu. O texto fica só neste aparelho: não vai para a nuvem nem para outros pastores. Testado com NAA, NVI, ARA, ARC, NTLH, King James (de estudo), NVT, Bíblia de Jerusalém, Bíblia Hebraica e as Bíblias do eBible.org; outros EPUBs podem funcionar.</p>
     </div>
+    ${MSG_ON() ? `<div class="conta-linha" style="display:block"><span>A Mensagem · textos digitados por você</span><div id="conta-msg"><p class="dica" style="margin:6px 0">Carregando…</p></div>
+      <p class="dica" style="margin-top:6px">No púlpito, abra um texto bíblico e toque em “A Mensagem” para digitar ou ver o trecho. O app não busca esse texto em lugar nenhum: ele tem direitos autorais.</p></div>` : ''}
     <div class="conta-linha" style="align-items:center"><span>App · v${VERSAO}</span><button class="btn" onclick="atualizarApp()">🔄 Atualizar app</button></div>
     <div class="conta-linha" style="align-items:center"><span>Idioma / Language</span>
       <div class="seg" style="min-width:300px">${IDIOMAS.map(([c, n]) => `<button class="${IDIOMA === c ? 'on' : ''}" onclick="trocarIdioma('${c}')">${n}</button>`).join('')}</div></div>
@@ -1895,6 +1908,7 @@ $('#btn-conta').addEventListener('click', async () => {
   $('#conta-sair').onclick = () => { fecharModal(); sairDaConta(); };
   $('#bk-completo').onclick = () => { fecharModal(); fazerBackup(true); };
   $('#bb-importar').onclick = () => $('#arq-biblia').click();
+  if (MSG_ON()) pintarListaMsg();
   $$('#modal-caixa [data-livre]').forEach(b => b.onclick = () => baixarBibliaLivre(b.dataset.livre, b));
   $$('#modal-caixa [data-rm-biblia]').forEach(b => b.onclick = () => removerBiblia(b.dataset.rmBiblia));
   $$('#modal-caixa [data-padrao-biblia]').forEach(b => b.onclick = () => { usarBiblia(b.dataset.padraoBiblia); fecharModal(); $('#btn-conta').click(); });
@@ -2352,6 +2366,19 @@ async function importarBiblia(arq){
     } catch (e){ console.error(e); aviso('Não consegui guardar a Bíblia neste aparelho (falta espaço?).', 6000); fecharModal(); }
   };
 }
+async function pintarListaMsg(){
+  const box = $('#conta-msg'); if (!box) return;
+  let lista = [];
+  try { lista = (await dbTodos('mensagem')).filter(m => !m.excluido && m.texto).sort((a, b) => a.ref.localeCompare(b.ref, 'pt', { numeric: true })); } catch {}
+  box.innerHTML = lista.length
+    ? `<p class="dica" style="margin:6px 0">${lista.length} texto(s) · ${lista.reduce((n, m) => n + m.texto.split(/\s+/).length, 0)} palavras</p>` +
+      lista.map(m => `<div class="copia"><div><small>${esc(m.ref)}</small><span class="dica">${esc(m.texto.slice(0, 90))}${m.texto.length > 90 ? '…' : ''}</span></div><button class="btn perigo" data-rm-msg="${esc(m.ref)}">Apagar</button></div>`).join('')
+    : '<p class="dica" style="margin:6px 0">Nenhum texto ainda.</p>';
+  box.querySelectorAll('[data-rm-msg]').forEach(b => b.onclick = async () => {
+    if (!confirm(`Apagar o texto de A Mensagem de ${b.dataset.rmMsg}?`)) return;
+    await guardarMsg(b.dataset.rmMsg, ''); pintarListaMsg();
+  });
+}
 async function baixarBibliaLivre(sigla, botao){
   const b = BIBLIAS_LIVRES.find(x => x.sigla === sigla);
   if (!b || !window.PVBiblia) return;
@@ -2704,6 +2731,7 @@ let ctAtual = null;
 const temSigla = sg => BIBLIAS.some(b => b.sigla === sg);
 async function pintarCaixa(sigla){
   const c = ctAtual; if (!c) return;
+  if (sigla === 'MSG' && MSG_ON()) return pintarMensagem();
   let txt = '', mostrada = '';
   if (sigla && temSigla(sigla) && window.PVBiblia){ const r = parseRef(c.ref); try { txt = r ? await window.PVBiblia.texto(sigla, r) : ''; } catch {} if (txt) mostrada = sigla; }
   if (!txt){ txt = c.salvo; mostrada = c.vsalvo; sigla = ''; }
@@ -2714,8 +2742,66 @@ async function pintarCaixa(sigla){
   const opc = [], ativo = sigla && mostrada === sigla ? sigla : '';
   if (c.salvo && !temSigla(c.vsalvo)) opc.push(['', c.vsalvo || 'Sermão']);
   BIBLIAS.forEach(b => opc.push([b.sigla, b.sigla]));
-  $('#ct-versoes').innerHTML = opc.length > 1 ? opc.map(([v, r]) => `<button class="ct-v ${v === ativo ? 'on' : ''}" data-ctv="${esc(v)}">${esc(r)}</button>`).join('') : '';
+  if (MSG_ON()) opc.push(['MSG', 'A Mensagem']);
+  $('#ct-versoes').innerHTML = opc.length > 1 ? opc.map(([v, r]) => `<button class="ct-v ${v === ativo ? 'on' : ''}${v === 'MSG' ? ' msg' : ''}" data-ctv="${esc(v)}">${esc(r)}</button>`).join('') : '';
 }
+
+/* ===================== v2.19: A MENSAGEM (texto digitado pelo pastor) =====================
+   A Mensagem tem direitos autorais: o app nunca busca esse texto. O pastor digita o trecho que vai usar
+   (a partir da própria Bíblia), e ele fica salvo para as próximas vezes, em todos os aparelhos dele.
+   Por enquanto, só para o administrador. */
+const MSG_ON = () => !!(USUARIO && USUARIO.admin);
+const OT_LIVROS = 'gn ex lv nm dt js jz rt 1sm 2sm 1rs 2rs 1cr 2cr ed ne et jb sl pv ec ct is jr lm ez dn os jl am ob jn mq na hc sf ag zc ml mt mc lc jo at rm 1co 2co gl ef fp cl 1ts 2ts 1tm 2tm tt fm hb tg 1pe 2pe 1jo 2jo 3jo jd ap'.split(' ');
+// link que abre a passagem no app Olive Tree (onde a A Mensagem oficial da Editora Vida é vendida)
+function linkOliveTree(refTxt){
+  const r = parseRef(refTxt); if (!r) return '';
+  const n = OT_LIVROS.indexOf(r.livro) + 1; if (!n) return '';
+  return `olivetree://bible/${n}.${r.cap}.${(r.faixas[0] || [1])[0]}`;
+}
+// chave pela referência entendida (livro, capítulo, versículos): "Ef 2.8" e "Efésios 2:8" são a mesma
+const chaveMsg = refTxt => { const r = parseRef(refTxt); return r ? r.chave.replace(/\s+/g, '') : chaveRef(refTxt); };
+async function msgDe(refTxt){ try { const m = await dbPegar('mensagem', chaveMsg(refTxt)); return m && !m.excluido && m.texto ? m : null; } catch { return null; } }
+async function guardarMsg(refTxt, texto){
+  await dbGravar('mensagem', { chave: chaveMsg(refTxt), ref: refTxt, texto, excluido: !texto, atualizado_em: agora(), _pendente: true });
+  sincronizar();
+}
+async function pintarMensagem(editar){
+  const c = ctAtual; if (!c) return;
+  const m = await msgDe(c.ref); if (ctAtual !== c) return;
+  const ot = linkOliveTree(c.ref);
+  $('#ct-ref').textContent = c.ref + ' · A Mensagem';
+  $$('#ct-versoes .ct-v').forEach(b => b.classList.toggle('on', b.dataset.ctv === 'MSG'));
+  const corpo = $('#ct-corpo');
+  const olive = ot ? `<a class="btn" href="${esc(ot)}">📖 Abrir no Olive Tree</a>` : '';
+  if (m && !editar){
+    corpo.innerHTML = `<div>${esc(m.texto)}</div><div class="msg-acoes"><button class="btn" data-msg="copiar">Copiar</button><button class="btn" data-msg="editar">Editar</button><button class="btn perigo" data-msg="apagar">Apagar</button>${olive}</div>`;
+  } else {
+    corpo.innerHTML = `<div class="msg-ed"><p class="msg-dica">Digite aqui o trecho de <b>A Mensagem</b> para <b>${esc(c.ref)}</b>, a partir da sua Bíblia. Ele fica salvo para as próximas vezes. Use só os versículos que vai citar: o texto tem direitos autorais.</p>
+      <textarea id="msg-txt" placeholder="Texto de A Mensagem…">${esc(m ? m.texto : '')}</textarea></div>
+      <div class="msg-acoes"><button class="btn prim" data-msg="salvar">Salvar</button>${m ? '<button class="btn" data-msg="cancelar">Cancelar</button>' : ''}${olive}</div>`;
+    setTimeout(() => { const t = $('#msg-txt'); if (t && !m) t.focus(); }, 50);
+  }
+  corpo.scrollTop = 0;
+}
+$('#ct-corpo').addEventListener('click', async e => {
+  const b = e.target.closest('[data-msg]'); if (!b || !ctAtual) return;
+  e.stopPropagation();
+  const acao = b.dataset.msg, ref = ctAtual.ref;
+  if (acao === 'salvar'){
+    const x = ($('#msg-txt').value || '').trim();
+    if (!x) return aviso('Digite o texto ou feche a caixa.');
+    await guardarMsg(ref, x); aviso('Texto de A Mensagem salvo'); pintarMensagem();
+  } else if (acao === 'editar') pintarMensagem(true);
+  else if (acao === 'cancelar') pintarMensagem();
+  else if (acao === 'apagar'){
+    if (!confirm(`Apagar o texto de A Mensagem de ${ref}?`)) return;
+    await guardarMsg(ref, ''); aviso('Texto apagado'); pintarMensagem();
+  } else if (acao === 'copiar'){
+    const m = await msgDe(ref); if (!m) return;
+    try { await navigator.clipboard.writeText(`${m.texto} (${ref}, A Mensagem)`); aviso('✓ Copiado'); }
+    catch { aviso('Não consegui copiar. Toque e segure o texto para copiar.'); }
+  }
+});
 $('#ct-versoes').addEventListener('click', e => { const b = e.target.closest('[data-ctv]'); if (b){ e.stopPropagation(); pintarCaixa(b.dataset.ctv); } });
 function mostrarCaixa(){ $('#caixa-texto').classList.remove('oculto'); $('#ct-fundo').classList.remove('oculto'); }
 // texto cadastrado no sermão. Se ele veio de uma Bíblia do aparelho, mostra na Bíblia em uso (a escolhida em Minha conta)
@@ -2751,7 +2837,7 @@ $('#ct-fundo').addEventListener('click', fecharTextoBiblico);
   let y0 = 0, mov = false; const c = $('#ct-corpo');
   c.addEventListener('touchstart', e => { y0 = e.touches[0].clientY; mov = false; }, { passive: true });
   c.addEventListener('touchmove', e => { if (Math.abs(e.touches[0].clientY - y0) > 8) mov = true; }, { passive: true });
-  c.addEventListener('click', () => { if (mov){ mov = false; return; } fecharTextoBiblico(); });
+  c.addEventListener('click', e => { if (e.target.closest('.msg-ed, .msg-acoes')) return; if (mov){ mov = false; return; } fecharTextoBiblico(); });
 })();
 
 // tópico atual / próximo
