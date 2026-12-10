@@ -329,6 +329,49 @@ li > .nota-linha{margin:.3em 0}
 .ed-sl-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:10px}
 .ed-sl-grade figure{position:relative;border-radius:8px;overflow:hidden;border:1px solid var(--linha);background:#000}
 .ed-sl-grade img{display:block;width:100%;aspect-ratio:16/9;object-fit:contain}
+/* v2.20 · gerar slides do sermão */
+.gs-fundo{position:fixed;inset:0;z-index:85;background:rgba(0,0,0,.6);display:flex;justify-content:center;padding:max(12px,env(safe-area-inset-top)) 12px 12px;touch-action:manipulation}
+.gs-fundo.oculto{display:none}
+.gs-janela{background:var(--card);border:1px solid var(--linha);border-radius:18px;box-shadow:var(--sombra);width:min(1200px,100%);display:flex;flex-direction:column;max-height:100%;overflow:hidden}
+.gs-cab,.gs-rodape{display:flex;align-items:center;gap:10px;padding:14px 18px;flex-wrap:wrap}
+.gs-cab b{font-family:Cinzel,serif;color:var(--ouro);font-size:18px;letter-spacing:.04em}
+.gs-cab .espaco,.gs-rodape .espaco{flex:1}
+.gs-rodape{border-top:1px solid var(--linha)}
+.gs-paletas{display:flex;flex-wrap:wrap;gap:8px;padding:0 18px}
+.gs-pal{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--linha);background:var(--card);color:var(--txt);font-size:15px;cursor:pointer}
+.gs-pal.on{border-color:var(--ouro);box-shadow:0 0 0 2px var(--ouro) inset}
+.gs-pal i{width:20px;height:20px;border-radius:6px;display:inline-block;border:1px solid rgba(255,255,255,.25)}
+.gs-pal input[type=color]{width:30px;height:26px;border:none;background:none;padding:0}
+.gs-msg{padding:8px 18px 0;font-size:15px}
+.gs-grade{overflow:auto;padding:12px 18px 18px;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;align-content:start}
+.gs-ctl{display:flex;align-items:center;gap:6px;margin-top:6px}
+.gs-ctl span{font-size:13px;color:var(--txt2);margin-right:auto;font-weight:700}
+.gs-ctl button{min-width:40px;height:34px;border-radius:9px;border:1px solid var(--linha);background:var(--card);color:var(--txt);font-size:15px;cursor:pointer}
+.gs-ctl button:disabled{opacity:.35}
+.gsl{position:relative;aspect-ratio:16/9;border-radius:8px;overflow:hidden;container-type:inline-size;background:var(--s-fundo);color:var(--s-texto);font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.35)}
+.gsl.claro{background:var(--s-claro);color:var(--s-escuro)}
+.gsl.final{background:var(--s-final)}
+.gsl [contenteditable]{outline:none;border-radius:3px;-webkit-user-select:text;user-select:text}
+.gsl [contenteditable]:focus{box-shadow:0 0 0 2px var(--ouro)}
+.gsl .cx{position:absolute;inset:9% 7%;display:flex;flex-direction:column}
+.gsl .barrinha{width:7cqw;height:.6cqw;background:var(--s-acento);margin-bottom:2.5cqw}
+.gsl .t-capa{font-size:6.2cqw;font-weight:700;line-height:1.1}
+.gsl .ref{font-size:2.3cqw;font-weight:700;color:var(--s-acento);margin-top:2cqw}
+.gsl .vers{font-size:3.6cqw;line-height:1.5}
+.gsl .vers sup{font-size:1.8cqw;color:var(--s-acento);font-weight:700}
+.gsl .rot{font-size:1.9cqw;font-weight:700;letter-spacing:.1em;color:var(--s-acento-claro)}
+.gsl .abre{font-size:4.6cqw;font-weight:700;line-height:1.15;margin-top:3cqw}
+.gsl .ref-claro{font-size:1.9cqw;margin-top:auto;opacity:.7}
+.gsl .num{font-size:7cqw;font-weight:700;color:var(--s-acento);line-height:1}
+.gsl .t-ponto{font-size:5cqw;font-weight:700;line-height:1.12;margin-top:2.5cqw}
+.gsl .subref{font-size:2cqw;font-weight:700;color:var(--s-acento);margin-top:2.5cqw}
+.gsl .meio{position:absolute;inset:8% 7%;display:flex;align-items:center;justify-content:center;text-align:center}
+.gsl .frase-s{font-size:4.8cqw;font-weight:700;line-height:1.2}
+.gsl .t-conc{font-size:3.2cqw;font-weight:700;color:var(--s-acento-claro)}
+.gsl .linhas{margin-top:2cqw;display:flex;flex-direction:column}
+.gsl .linha-c{display:grid;grid-template-columns:32% 1fr;align-items:baseline;border-top:.25cqw solid var(--s-acento);padding:1.2cqw 0}
+.gsl .linha-c b{font-size:3.6cqw}
+.gsl .linha-c span{font-size:2.8cqw;opacity:.85}
 .ed-sl-grade figcaption,.sl-mini span{font-size:13px!important;padding:2px 8px!important;position:absolute;left:5px;bottom:4px;font-size:11px;font-weight:700;background:rgba(0,0,0,.65);color:#fff;border-radius:5px;padding:1px 6px}
 .p-direita{display:flex;flex-direction:column;align-items:flex-end;gap:6px;max-width:46%;min-width:0}
 .p-direita .prox{max-width:100%}
@@ -685,6 +728,7 @@ li > .nota-linha{margin:.3em 0}
         <h2>Slides para projeção (PDF) <span class="dica" style="margin:0;font-family:inherit">opcional</span></h2>
         <div class="soltar" id="ed-sl-soltar"><strong>Toque aqui para escolher o PDF dos slides</strong><br><span class="dica">cada página vira um slide</span></div>
         <input type="file" id="ed-sl-arq" accept="application/pdf,.pdf" class="oculto">
+        <button class="btn oculto" id="ed-sl-gerar" style="margin-top:10px">✨ Gerar slides do sermão</button>
         <div id="ed-sl-info" class="dica"></div>
         <div id="ed-sl-grade" class="ed-sl-grade"></div>
         <button class="btn perigo oculto" id="ed-sl-remover" style="margin-top:10px">Remover slides</button>
@@ -843,7 +887,7 @@ li > .nota-linha{margin:.3em 0}
 /* ============================================================
    PREGADOR VISUAL — púlpito digital para vários pastores
    ============================================================ */
-const VERSAO = '2.19.3';
+const VERSAO = '2.20.0';
 
 // Banco de dados: tudo vem do config.js (já preenchido)
 const { SB_URL, SB_KEY, SCHEMA, BUCKET } = window.PV_CONFIG;
@@ -874,7 +918,7 @@ const TRADUZ = IDIOMA !== 'pt';
 const LOCALE = IDIOMA === 'en' ? 'en-US' : IDIOMA === 'es' ? 'es-CO' : 'pt-BR';
 const t = k => TRADUZ && EN.exato[k] !== undefined ? EN.exato[k] : k;
 const NAO_TRADUZIR_ATR = '#conteudo, #ed-previa, #impressao';
-const NAO_TRADUZIR = '#ajuda-corpo, #conteudo, #ed-previa, #ct-corpo, #ct-ref, #p-titulo, #p-base-ref, #p-base-ref2, #menu-topicos, #impressao, #balao, .nota-linha, #sl-grade, .cartao h3, .hist-tit, .adm-cartao h3 > span:first-child, #ns-email, textarea, script, style';
+const NAO_TRADUZIR = '#ajuda-corpo, .gs-grade, #conteudo, #ed-previa, #ct-corpo, #ct-ref, #p-titulo, #p-base-ref, #p-base-ref2, #menu-topicos, #impressao, #balao, .nota-linha, #sl-grade, .cartao h3, .hist-tit, .adm-cartao h3 > span:first-child, #ns-email, textarea, script, style';
 function traduzir(txt){
   if (!TRADUZ || !txt) return txt;
   const k = txt.trim(); if (!k) return txt;
@@ -1281,6 +1325,7 @@ function mostrarPrevia(info){
     prev.innerHTML = edHtml; prev.classList.remove('oculto');
     sairCorrecaoEditor(false);
     if (typeof verificarFaltantes === 'function') verificarFaltantes();
+    if (typeof gsBotao === 'function') gsBotao();
   } else {
     zona.classList.remove('cheio');
     zona.innerHTML = '<strong>Toque aqui para escolher o arquivo .docx</strong><br><span class="dica">ou arraste o arquivo para cá</span>';
@@ -1555,6 +1600,7 @@ async function mostrarSlidesEditor(){
   zona.innerHTML = itens.length ? `<strong>✓ ${itens.length} slide(s)</strong><br><span class="dica">Toque para trocar o PDF</span>` : '<strong>Toque aqui para escolher o PDF dos slides</strong><br><span class="dica">cada página vira um slide</span>';
   if (!lendoPdf && edSlides !== null && !edSlides.length) $('#ed-sl-info').textContent = (edAtual.slides || []).length ? 'Os slides serão removidos ao salvar.' : '';
   if (edSlides === null && !lendoPdf) $('#ed-sl-info').textContent = '';
+  gsBotao();
 }
 const paraBlob = (cv, q) => new Promise(ok => cv.toBlob(ok, 'image/jpeg', q));
 async function lerPdfSlides(arq){
@@ -1593,6 +1639,344 @@ $('#ed-sl-arq').addEventListener('change', e => { const f = e.target.files[0]; e
 ['dragover', 'dragenter'].forEach(ev => $('#ed-sl-soltar').addEventListener(ev, e => e.preventDefault()));
 $('#ed-sl-soltar').addEventListener('drop', e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f && !lendoPdf) lerPdfSlides(f); });
 $('#ed-sl-remover').addEventListener('click', () => { if (confirm('Remover os slides deste sermão?')){ edSlides = []; mostrarSlidesEditor(); } });
+
+/* ===================== v2.20 · GERAR SLIDES DO SERMÃO (o mesmo molde do Ateliê do Canivete) =====================
+   Para sermões que chegam sem slides (do Grafo, ou de um Word qualquer): lê o sermão do editor e monta
+   capa · texto bíblico (2–3 versículos por slide) · abertura · para cada ponto: número/título/sub-referência e a frase de impacto
+   · quadro da conclusão (IA) · ideia central. Tudo editável tocando no texto; a cor é escolhida como no Canivete.
+   "Usar estes slides" desenha cada slide em imagem (1920×1080) e põe no lugar do PDF; depois é só Salvar.
+   O que foi gerado fica guardado neste aparelho, para reabrir e corrigir depois. Por enquanto, só o administrador. */
+const GS_ON = () => !!(USUARIO && USUARIO.admin);
+const GS_PALETAS = {
+  marrom:  { nome: 'Marrom',       fundo: '#2B1D16', acento: '#C49A6C', claro: '#F2ECE4', final: '#5A3A26', acentoClaro: '#8A5A2E' },
+  marinho: { nome: 'Azul-marinho', fundo: '#0F1B33', acento: '#C9A227', claro: '#EEF1F6', final: '#1E3157', acentoClaro: '#7D600B' },
+  verde:   { nome: 'Verde-escuro', fundo: '#12261D', acento: '#D4B26A', claro: '#EEF3EE', final: '#1F3D2F', acentoClaro: '#5B7A3A' },
+  vinho:   { nome: 'Vinho',        fundo: '#2E0F16', acento: '#D9A38F', claro: '#F5ECEC', final: '#4E1A25', acentoClaro: '#8E3B47' },
+  grafite: { nome: 'Grafite',      fundo: '#1C1D21', acento: '#E0B04F', claro: '#EFEFEF', final: '#34363C', acentoClaro: '#8A6A14' }
+};
+const GS_ESCURO = '#1A1A1A', GS_CLARO_TXT = '#F7F2EA';
+const GS_FONTE = '"Helvetica Neue", Helvetica, Arial, sans-serif';
+let gsPaleta = lerLS('pv.gs.paleta', 'marinho'), gsCor = lerLS('pv.gs.cor', '#20283A');
+let gsSlides = null, gsAviso = '';
+
+function gsMisturar(hex, alvo, t){ const a = parseInt(hex.slice(1), 16), b = parseInt(alvo.slice(1), 16);
+  const c = [16, 8, 0].map(s => Math.round(((a >> s) & 255) * (1 - t) + ((b >> s) & 255) * t));
+  return '#' + c.map(x => x.toString(16).padStart(2, '0')).join(''); }
+function gsP(){
+  if (gsPaleta !== 'propria') return GS_PALETAS[gsPaleta] || GS_PALETAS.marinho;
+  return { nome: 'Sua cor', fundo: gsCor, acento: '#D9B64A', claro: gsMisturar(gsCor, '#FFFFFF', 0.92), final: gsMisturar(gsCor, '#FFFFFF', 0.16), acentoClaro: gsMisturar(gsCor, '#000000', 0.1) };
+}
+const GS_NOMES = /\b(deus|jesus|cristo|senhor|espírito|santo|pai|filho|paulo|silas|pedro|joão|maria|davi|moisés|abraão|israel|jerusalém|filipos|igreja|tiago)\b/gi;
+function gsFrasear(t){
+  t = String(t || '').trim(); if (!t || t !== t.toUpperCase()) return t;
+  t = t.toLowerCase().replace(GS_NOMES, w => w[0].toUpperCase() + w.slice(1));
+  return t[0].toUpperCase() + t.slice(1);
+}
+const gsTraco = r => String(r || '').replace(/(\d)-(\d)/g, '$1–$2');
+const gsChave = () => K('gs.' + (edAtual ? edAtual.id : ''));
+
+/* "Tiago 1:5-8" / "Tg 1.5-8" → { nome, cap, v1, cap2, v2 } */
+function gsLerRef(ref){
+  const m = String(ref || '').replace(/[–—]/g, '-').match(/^\s*((?:[1-3]|I{1,3})\s*)?([^\d]+?)\s*(\d+)\s*[:.]\s*(\d+)(?:\s*-\s*(?:(\d+)\s*[:.]\s*)?(\d+))?/);
+  if (!m) return null;
+  let pref = (m[1] || '').trim(); if (/^I+$/.test(pref)) pref = String(pref.length);
+  return { nome: (pref ? pref + ' ' : '') + m[2].trim(), cap: +m[3], v1: +m[4], cap2: m[5] ? +m[5] : +m[3], v2: m[6] ? +m[6] : +m[4] };
+}
+function gsSubref(rf, textos){
+  if (!rf) return '';
+  const vs = [...String(textos).matchAll(/\bvv?\.\s*(\d+)(?:\s*[-–]\s*(\d+))?/g)].flatMap(m => [+m[1], m[2] ? +m[2] : +m[1]]).filter(v => v >= rf.v1 && v <= (rf.cap2 === rf.cap ? rf.v2 : 999));
+  if (!vs.length) return '';
+  const a = Math.min(...vs), b = Math.max(...vs);
+  return `${rf.nome} ${rf.cap}:${a}${b > a ? '–' + b : ''}`;
+}
+/* texto com números (¹ ² … ou 1 2 …) → [{ n, t }] */
+function gsVersiculos(txt){
+  const SOB = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+  txt = String(txt || '').replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+(?:⁻[⁰¹²³⁴⁵⁶⁷⁸⁹]+)?/g, d => ' ' + [...d].map(c => c === '⁻' ? '-' : SOB.indexOf(c)).join('') + ' ').replace(/\s*…\s*/g, ' ').replace(/\s+/g, ' ');
+  const out = []; const re = /(?:^|\s)(\d{1,3}(?:-\d{1,3})?)\s+([^\d][\s\S]*?)(?=\s\d{1,3}(?:-\d{1,3})?\s+[^\d]|$)/g; let m;
+  while ((m = re.exec(txt))) out.push({ n: m[1], t: m[2].trim() });
+  if (!out.length && txt.trim()) out.push({ n: '', t: txt.trim() });
+  return out;
+}
+function gsBlocos(vs){
+  const blocos = []; let at = [];
+  const tam = b => b.reduce((s, v) => s + v.t.length + 4, 0);
+  vs.forEach(v => { if (at.length && (at.length >= 3 || tam(at) + v.t.length > 240)){ blocos.push(at); at = []; } at.push(v); });
+  if (at.length) blocos.push(at);
+  return blocos;
+}
+const gsFrases = t => (String(t).match(/[^.!?…]+[.!?…]+["”»)]*\s*|[^.!?…]+$/g) || [String(t)]).map(x => x.trim()).filter(Boolean);
+
+/* Lê o sermão que está no editor (do Grafo, do Word ou do Canivete) */
+function gsLerSermao(){
+  const d = new DOMParser().parseFromString('<div id="r">' + (edHtml || '') + '</div>', 'text/html');
+  d.querySelectorAll('.nota,.gerado,.slide-mk,sup.nota').forEach(x => x.remove());
+  const raiz = d.getElementById('r');
+  const blocos = [...raiz.querySelectorAll('h1,h2,h3,h4,p,li')].filter(el => !el.querySelector('p,li,h1,h2,h3,h4'))
+    .map(el => ({ h: /^H/.test(el.tagName), t: el.textContent.replace(/\s+/g, ' ').trim() })).filter(b => b.t);
+  // texto base: a referência marcada como principal no editor
+  const linhas = $$('#ed-textos .texto-linha');
+  const base = linhas.find(l => l.querySelector('input[name=base]').checked) || linhas[0];
+  const r = { titulo: gsFrasear($('#ed-titulo').value.trim()), ref: base ? base.querySelector('.t-ref').value.trim() : '', textoBase: base ? base.querySelector('.t-texto').value.trim() : '',
+    abertura: '', pontos: [], conclusao: [], bigIdea: '' };
+  const intro = [], titulos = [];
+  let modo = 'antes', sub = 'corpo', ponto = null;
+  const ROT = /^(exegese(?: e teologia)?|teologia|explica[çc][ãa]o|contexto|desenvolvimento|argumenta[çc][ãa]o|ilustra[çc][ãa]o|aplica[çc][ãa]o|transi[çc][ãa]o|frase de impacto)$/i;
+  const FIM = /^(desafio final|apelo|resumindo|ora[çc][ãa]o final)\b/i;
+  blocos.forEach((b, k) => {
+    if (modo === 'fim') return;
+    const t = b.t, tl = t.toLowerCase().replace(/\s*[:.]\s*$/, '');
+    if (k === 0 && b.h && !/^\d/.test(t)) return;                       // título do sermão
+    if (FIM.test(t)){ modo = 'fim'; return; }
+    const mb = t.match(/(?:big idea|ideia central)\s*:\s*(.+)$/i); if (mb && !r.bigIdea) r.bigIdea = mb[1].trim();
+    const mt = t.match(/^texto(?:\s*base|\s*b[íi]blico)?\s*:\s*(.+?)(?:\s+(?:big idea|ideia central)\s*:.*)?$/i);
+    if (mt){ if (!r.ref) r.ref = mt[1].trim(); return; }
+    if (mb) return;
+    if (tl === 'introdução' || tl === 'introducao'){ modo = 'intro'; sub = 'corpo'; return; }
+    if (tl === 'conclusão' || tl === 'conclusao'){ modo = 'conc'; sub = 'corpo'; return; }
+    const mp = t.match(/^(\d{1,2})\s*[.)–-]\s+(.+)$/);
+    if (mp && (b.h || (t.length <= 110 && !/[.;,]$/.test(t)))){ ponto = { num: mp[1], titulo: gsFrasear(mp[2].replace(/[:.]\s*$/, '')), frase: '', textos: '' }; r.pontos.push(ponto); modo = 'ponto'; sub = 'corpo'; return; }
+    if (b.h) titulos.push(t);
+    const mf = t.match(/^frase de impacto\s*:\s*(.+)$/i);
+    if (mf){ if (ponto && !ponto.frase) ponto.frase = mf[1].trim(); return; }
+    if (ROT.test(tl)){ sub = tl.startsWith('frase') ? 'frase' : tl.startsWith('transi') ? 'descarte' : 'corpo'; return; }
+    if (sub === 'descarte') return;
+    if (modo === 'intro') intro.push(t);
+    else if (modo === 'ponto' && ponto){ if (sub === 'frase' && !ponto.frase) ponto.frase = t; else ponto.textos += ' ' + t; }
+    else if (modo === 'conc') r.conclusao.push(t);
+  });
+  // sermão sem "1. …": usa os títulos do Word/Grafo como pontos
+  if (!r.pontos.length) titulos.filter(t => !/^(introdu|conclus)/i.test(t)).slice(0, 6).forEach((t, i) => r.pontos.push({ num: String(i + 1), titulo: gsFrasear(t), frase: '', textos: '' }));
+  if (intro.length){
+    let ab = ''; for (const f of gsFrases(intro[0])){ if (ab && (ab.length >= 60 || ab.length + f.length > 230)) break; ab += (ab ? ' ' : '') + f; }
+    r.abertura = ab;
+    if (!r.bigIdea){ const fs = gsFrases(intro[intro.length - 1]); const ult = intro[intro.length - 1]; r.bigIdea = ult.length <= 200 ? ult : fs[fs.length - 1]; }
+  }
+  return r;
+}
+
+/* IA (a mesma do Canivete): rótulo da abertura, sub-referências e quadro da conclusão */
+async function gsPedirIA(base){
+  const pedido = `Sermão: "${base.titulo}" (${base.ref}).
+Pontos:
+${base.pontos.map(p => `${p.num}. ${p.titulo} — trechos: ${p.textos.slice(0, 600)}`).join('\n')}
+Conclusão:
+${base.conclusao.join('\n')}
+
+Responda SOMENTE com um objeto JSON, sem texto antes ou depois:
+{"rotulo_abertura": "2 a 4 palavras em MAIÚSCULAS que situam a cena (ex.: MEIA-NOITE EM FILIPOS)",
+ "subrefs": ["a passagem exata de cada ponto dentro de ${base.ref}, no formato Livro cap:v–v", ...] (uma por ponto, na ordem),
+ "conclusao": {"rotulo": "2 a 3 palavras em MAIÚSCULAS", "linhas": [["Verbo ou palavra-chave", "complemento curto, até 6 palavras"], ...] (3 a 5 linhas que resumem o movimento do sermão)}}`;
+  const sistema = 'Você ajuda um bispo a montar os slides do sermão dele. Seja fiel ao texto do sermão; não invente conteúdo novo. Português do Brasil.';
+  const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 60000);
+  try {
+    const r = await fetch('https://promptflow-ia.eneaspr.workers.dev', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctl.signal,
+      body: JSON.stringify({ model: 'claude-sonnet-5-5', thinking: { type: 'between_tools' }, max_tokens: 900, system: sistema, messages: [{ role: 'user', content: sistema + '\n\n' + pedido }] }) });
+    const j = await r.json();
+    if (!r.ok || j.error) throw new Error(typeof j.error === 'string' ? j.error : (j.error && j.error.message) || ('HTTP ' + r.status));
+    const txt = (j.content || []).map(c => c.text || '').join('');
+    return JSON.parse(txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1));
+  } finally { clearTimeout(tm); }
+}
+
+async function gsMontar(){
+  if ($('#ed-previa').isContentEditable) sairCorrecaoEditor(true);
+  const base = gsLerSermao();
+  gsSlides = null; gsAviso = 'Montando os slides…'; gsPintar();
+  const rf = gsLerRef(base.ref);
+  let txtBiblia = base.textoBase;
+  if (!txtBiblia && base.ref) txtBiblia = await textoDaBiblia(base.ref);
+  const vs = gsVersiculos(txtBiblia);
+  let ia = null, falhou = '';
+  if (navigator.onLine && base.pontos.length){ try { ia = await gsPedirIA(base); } catch (e){ falhou = e.name === 'AbortError' ? 'demorou demais' : (e.message || String(e)); } }
+  const S = [];
+  S.push({ tipo: 'capa', titulo: base.titulo, ref: gsTraco(base.ref) });
+  gsBlocos(vs).forEach(b => S.push({ tipo: 'texto', versos: b }));
+  if (base.abertura) S.push({ tipo: 'abertura', rotulo: (ia && ia.rotulo_abertura) || '', texto: base.abertura, ref: gsTraco(base.ref) });
+  base.pontos.forEach((p, i) => {
+    const sub = (ia && ia.subrefs && ia.subrefs[i]) || gsSubref(rf, p.textos) || base.ref;
+    S.push({ tipo: 'ponto', num: p.num, titulo: p.titulo, ref: gsTraco(sub) });
+    if (p.frase) S.push({ tipo: 'frase', texto: p.frase });
+  });
+  if (ia && ia.conclusao && Array.isArray(ia.conclusao.linhas) && ia.conclusao.linhas.length)
+    S.push({ tipo: 'conclusao', rotulo: ia.conclusao.rotulo || '', linhas: ia.conclusao.linhas.slice(0, 5).map(l => [String(l[0] || ''), String(l[1] || '')]) });
+  if (base.bigIdea) S.push({ tipo: 'final', texto: base.bigIdea });
+  gsSlides = S; gsGuardar();
+  const faltas = [];
+  if (!vs.length) faltas.push('falta o texto bíblico: escreva a referência principal em “Textos bíblicos” e refaça');
+  if (!base.pontos.length) faltas.push('não achei os pontos (“1. …”) no sermão');
+  if (falhou) faltas.push('a IA não respondeu (' + falhou + '): saiu sem o quadro da conclusão e sem o rótulo da abertura');
+  else if (!navigator.onLine) faltas.push('sem internet: saiu sem o quadro da conclusão');
+  gsAviso = `${S.length} slides. Escolha a cor e confira; toque num texto para corrigir.` + (faltas.length ? ' Atenção: ' + faltas.join('; ') + '.' : '');
+  gsPintar();
+}
+function gsGuardar(){ if (gsSlides) gravarLS(gsChave(), { slides: gsSlides, em: Date.now() }); }
+
+/* ---------- janela ---------- */
+function gsAbrir(){
+  if (!edHtml) return aviso('Primeiro carregue o sermão.');
+  let j = $('#gs'); if (!j){ j = document.createElement('div'); j.id = 'gs'; j.className = 'gs-fundo'; document.body.appendChild(j); }
+  j.classList.remove('oculto');
+  const guardado = lerLS(gsChave(), null);
+  if (guardado && guardado.slides && guardado.slides.length){ gsSlides = guardado.slides; gsAviso = 'Slides gerados antes, com as suas correções. Use “Refazer” se mudou o sermão.'; gsPintar(); }
+  else gsMontar();
+}
+function gsFechar(){ const j = $('#gs'); if (j) j.classList.add('oculto'); }
+function gsEd(i, campo, txt, cls){ return `<div class="${cls}" contenteditable="true" data-c="${i}|${campo}">${esc(txt)}</div>`; }
+function gsPintar(){
+  const j = $('#gs'); if (!j) return;
+  const p = gsP();
+  const paletas = Object.entries(GS_PALETAS).map(([id, x]) => `<button class="gs-pal${gsPaleta === id ? ' on' : ''}" data-p="${id}"><i style="background:${x.fundo}"></i>${esc(x.nome)}</button>`).join('') +
+    `<label class="gs-pal${gsPaleta === 'propria' ? ' on' : ''}"><input type="color" id="gs-cor" value="${gsCor}"> Outra cor</label>`;
+  const S = gsSlides || [];
+  const grade = S.map((s, i) => {
+    let h = '';
+    if (s.tipo === 'capa') h = `<div class="cx" style="justify-content:center"><div class="barrinha"></div>${gsEd(i, 'titulo', s.titulo, 't-capa')}${gsEd(i, 'ref', s.ref, 'ref')}</div>`;
+    if (s.tipo === 'texto') h = `<div class="cx">${s.versos.map((v, k) => `<div class="vers"><sup>${esc(v.n)}</sup> <span contenteditable="true" data-c="${i}|v${k}">${esc(v.t)}</span></div>`).join('')}</div>`;
+    if (s.tipo === 'abertura') h = `<div class="cx">${gsEd(i, 'rotulo', s.rotulo, 'rot')}${gsEd(i, 'texto', s.texto, 'abre')}${gsEd(i, 'ref', s.ref, 'ref-claro')}</div>`;
+    if (s.tipo === 'ponto') h = `<div class="cx" style="justify-content:center">${gsEd(i, 'num', s.num, 'num')}${gsEd(i, 'titulo', s.titulo, 't-ponto')}${gsEd(i, 'ref', s.ref, 'subref')}</div>`;
+    if (s.tipo === 'frase' || s.tipo === 'final') h = `<div class="meio">${gsEd(i, 'texto', s.texto, 'frase-s')}</div>`;
+    if (s.tipo === 'conclusao') h = `<div class="cx"><div class="t-conc">CONCLUSÃO</div>${gsEd(i, 'rotulo', s.rotulo, 'rot')}<div class="linhas">${s.linhas.map((l, k) =>
+      `<div class="linha-c"><b contenteditable="true" data-c="${i}|l${k}a">${esc(l[0])}</b><span contenteditable="true" data-c="${i}|l${k}b">${esc(l[1])}</span></div>`).join('')}</div></div>`;
+    const cls = s.tipo === 'abertura' || s.tipo === 'conclusao' ? ' claro' : s.tipo === 'final' ? ' final' : '';
+    return `<div class="gs-item"><div class="gsl${cls}">${h}</div><div class="gs-ctl"><span>${i + 1}</span>
+      <button data-mv="${i}|-1" ${i ? '' : 'disabled'} title="Mover para trás">◀</button><button data-mv="${i}|1" ${i < S.length - 1 ? '' : 'disabled'} title="Mover para frente">▶</button>
+      <button data-dup="${i}" title="Duplicar">⧉</button><button data-rm="${i}" title="Apagar este slide">🗑</button></div></div>`;
+  }).join('');
+  j.innerHTML = `<div class="gs-janela" style="--s-fundo:${p.fundo};--s-acento:${p.acento};--s-claro:${p.claro};--s-final:${p.final};--s-acento-claro:${p.acentoClaro};--s-texto:${GS_CLARO_TXT};--s-escuro:${GS_ESCURO}">
+    <div class="gs-cab"><b>Gerar slides do sermão</b><span class="espaco"></span><button class="btn" id="gs-fechar">Fechar</button></div>
+    <div class="gs-paletas">${paletas}</div>
+    <div class="dica gs-msg">${esc(gsAviso)}</div>
+    <div class="gs-grade">${grade}</div>
+    <div class="gs-rodape"><button class="btn" id="gs-refazer">↻ Refazer a partir do sermão</button><span class="espaco"></span><button class="btn prim" id="gs-usar" ${S.length ? '' : 'disabled'}>Usar estes slides</button></div>
+  </div>`;
+  j.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { gsPaleta = b.dataset.p; gravarLS('pv.gs.paleta', gsPaleta); gsPintar(); });
+  const ci = $('#gs-cor'); ci.oninput = () => { gsCor = ci.value; gsPaleta = 'propria'; gravarLS('pv.gs.cor', gsCor); gravarLS('pv.gs.paleta', gsPaleta); const jj = $('#gs .gs-janela'), q = gsP();
+    jj.style.setProperty('--s-fundo', q.fundo); jj.style.setProperty('--s-claro', q.claro); jj.style.setProperty('--s-final', q.final); jj.style.setProperty('--s-acento', q.acento); jj.style.setProperty('--s-acento-claro', q.acentoClaro); };
+  ci.onchange = () => gsPintar();
+  $('#gs-fechar').onclick = gsFechar;
+  $('#gs-refazer').onclick = () => { if (!gsSlides || confirm('Refazer os slides a partir do sermão? As correções feitas nos slides serão perdidas.')) gsMontar(); };
+  $('#gs-usar').onclick = gsUsar;
+  j.querySelectorAll('[data-c]').forEach(el => el.addEventListener('input', () => {
+    const [i, campo] = el.dataset.c.split('|'); const s = gsSlides[+i]; const txt = el.textContent.replace(/\s+/g, ' ').trim();
+    if (/^v\d+$/.test(campo)) s.versos[+campo.slice(1)].t = txt;
+    else if (/^l\d+[ab]$/.test(campo)) s.linhas[+campo.slice(1, -1)][campo.endsWith('a') ? 0 : 1] = txt;
+    else s[campo] = txt;
+    gsGuardar();
+  }));
+  j.querySelectorAll('[data-mv]').forEach(b => b.onclick = () => { const [i, d] = b.dataset.mv.split('|').map(Number); const x = gsSlides.splice(i, 1)[0]; gsSlides.splice(i + d, 0, x); gsGuardar(); gsPintar(); });
+  j.querySelectorAll('[data-dup]').forEach(b => b.onclick = () => { const i = +b.dataset.dup; gsSlides.splice(i + 1, 0, JSON.parse(JSON.stringify(gsSlides[i]))); gsGuardar(); gsPintar(); });
+  j.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { if (confirm('Apagar o slide ' + (+b.dataset.rm + 1) + '?')){ gsSlides.splice(+b.dataset.rm, 1); gsGuardar(); gsPintar(); } });
+}
+
+/* ---------- desenho em imagem (o mesmo traçado do PDF do Canivete, em 1920×1080) ---------- */
+function gsDesenhar(s){
+  const W = 960, H = 540, P = gsP(), X = 67, LW = W - 2 * X;
+  const cv = document.createElement('canvas'); cv.width = W * 2; cv.height = H * 2;
+  const c = cv.getContext('2d'); c.scale(2, 2); c.textBaseline = 'alphabetic';
+  const fonte = (tam, estilo = 'bold') => { c.font = `${estilo === 'bold' ? 700 : 400} ${tam}px ${GS_FONTE}`; };
+  const quebrar = (t, w) => { const out = []; String(t || '').split(/\n/).forEach(par => { let lin = ''; par.split(/\s+/).filter(Boolean).forEach(p => { const tent = lin ? lin + ' ' + p : p; if (lin && c.measureText(tent).width > w){ out.push(lin); lin = p; } else lin = tent; }); out.push(lin); }); return out.filter((l, i, a) => l || a.length === 1); };
+  function caixa(t, x, y, w, h, { tam = 40, min = 18, estilo = 'bold', alinhar = 'left', entre = 1.18, meio = false } = {}){
+    let linhas, s = tam;
+    for (; s >= min; s--){ fonte(s, estilo); linhas = quebrar(t, w); if (linhas.length * s * entre <= h) break; }
+    if (s < min){ s = min; fonte(s, estilo); linhas = quebrar(t, w); }
+    const alt = linhas.length * s * entre, y0 = meio ? y + (h - alt) / 2 : y;
+    c.textAlign = alinhar === 'center' ? 'center' : 'left';
+    linhas.forEach((l, k) => c.fillText(l, alinhar === 'center' ? x + w / 2 : x, y0 + s * 0.85 + k * s * entre));
+    c.textAlign = 'left';
+    return y0 + alt;
+  }
+  const claro = s.tipo === 'abertura' || s.tipo === 'conclusao';
+  c.fillStyle = claro ? P.claro : s.tipo === 'final' ? P.final : P.fundo; c.fillRect(0, 0, W, H);
+  if (s.tipo === 'capa'){
+    c.fillStyle = P.acento; c.fillRect(X, 196, 64, 5);
+    c.fillStyle = GS_CLARO_TXT; const y = caixa(s.titulo, X, 222, LW, 140, { tam: 60, min: 34 });
+    c.fillStyle = P.acento; caixa(s.ref, X, y + 18, LW, 40, { tam: 22, min: 16 });
+  }
+  if (s.tipo === 'texto'){
+    let s0 = 36, linhas;
+    const montar = tam => {
+      const itens = []; s.versos.forEach(v => { if (v.n) itens.push({ n: String(v.n) }); String(v.t).split(/\s+/).filter(Boolean).forEach(p => itens.push({ p })); });
+      fonte(tam, 'normal'); const esp = c.measureText(' ').width;
+      const out = []; let lin = [], larg = 0;
+      itens.forEach(it => {
+        let w; if (it.n){ fonte(tam * 0.55); w = c.measureText(it.n).width + 3; } else { fonte(tam, 'normal'); w = c.measureText(it.p).width; }
+        if (lin.length && (it.n || larg + esp + w > LW)){ out.push(lin); lin = []; larg = 0; }   // cada versículo começa em linha nova
+        lin.push({ ...it, w }); larg += (lin.length > 1 ? esp : 0) + w;
+      });
+      if (lin.length) out.push(lin);
+      return out;
+    };
+    for (; s0 >= 22; s0--){ linhas = montar(s0); if (linhas.length * s0 * 1.5 <= H - 110) break; }
+    let y = 60 + s0;
+    fonte(s0, 'normal'); const esp = c.measureText(' ').width;
+    linhas.forEach(l => {
+      let x = X;
+      l.forEach((it, k) => {
+        if (k) x += esp;
+        if (it.n){ fonte(s0 * 0.55); c.fillStyle = P.acento; c.fillText(it.n, x, y - s0 * 0.38); }
+        else { fonte(s0, 'normal'); c.fillStyle = GS_CLARO_TXT; c.fillText(it.p, x, y); }
+        x += it.w;
+      });
+      y += s0 * 1.5;
+    });
+  }
+  if (s.tipo === 'abertura'){
+    c.fillStyle = P.acentoClaro; caixa((s.rotulo || '').toUpperCase(), X, 60, LW, 24, { tam: 17, min: 12 });
+    c.fillStyle = GS_ESCURO; caixa(s.texto, X, 100, LW, 300, { tam: 46, min: 28 });
+    c.fillStyle = '#6E6E6E'; caixa(s.ref, X, H - 90, LW, 30, { tam: 18, min: 14, estilo: 'normal' });
+  }
+  if (s.tipo === 'ponto'){
+    let tt = 50, ln; for (; tt >= 30; tt--){ fonte(tt); ln = quebrar(s.titulo, LW); if (ln.length * tt * 1.18 <= 230) break; }
+    const altT = ln.length * tt * 1.18, total = 80 + 18 + altT + 22 + 24, y0 = Math.max(40, (H - total) / 2);
+    c.fillStyle = P.acento; caixa(s.num, X, y0, 200, 80, { tam: 72, min: 72 });
+    c.fillStyle = GS_CLARO_TXT; const yT = caixa(s.titulo, X, y0 + 98, LW, 230, { tam: 50, min: 30 });
+    c.fillStyle = P.acento; caixa(s.ref, X, yT + 22, LW, 30, { tam: 20, min: 16 });
+  }
+  if (s.tipo === 'frase' || s.tipo === 'final'){
+    c.fillStyle = GS_CLARO_TXT; caixa(s.texto, X, 50, LW, H - 100, { tam: 48, min: 28, alinhar: 'center', meio: true });
+  }
+  if (s.tipo === 'conclusao'){
+    c.fillStyle = P.acentoClaro; caixa('CONCLUSÃO', X, 50, LW, 40, { tam: 32, min: 24 });
+    caixa((s.rotulo || '').toUpperCase(), X, 98, LW, 24, { tam: 16, min: 12 });
+    let y = 132; const alt = Math.min(80, (H - 170) / Math.max(1, s.linhas.length));
+    s.linhas.forEach(l => {
+      c.strokeStyle = P.acento; c.lineWidth = 2; c.beginPath(); c.moveTo(X, y); c.lineTo(W - X, y); c.stroke();
+      c.fillStyle = GS_ESCURO; caixa(l[0], X, y + 12, 300, alt - 16, { tam: 36, min: 20 });
+      c.fillStyle = '#464646'; caixa(l[1], X + 320, y + 18, LW - 320, alt - 16, { tam: 28, min: 16, estilo: 'normal' });
+      y += alt;
+    });
+  }
+  return cv;
+}
+async function gsUsar(){
+  if (!gsSlides || !gsSlides.length) return;
+  if (edSlides === null && (edAtual.slides || []).length && !confirm('Este sermão já tem slides. Trocar pelos slides gerados?')) return;
+  const b = $('#gs-usar'); b.disabled = true;
+  try {
+    const novos = [];
+    for (let i = 0; i < gsSlides.length; i++){
+      b.textContent = `Desenhando ${i + 1} de ${gsSlides.length}…`;
+      const cv = gsDesenhar(gsSlides[i]);
+      const full = await paraBlob(cv, 0.9);
+      const tw = 360, th = Math.round(cv.height * tw / cv.width);
+      const cm = document.createElement('canvas'); cm.width = tw; cm.height = th; cm.getContext('2d').drawImage(cv, 0, 0, tw, th);
+      const thumb = await paraBlob(cm, 0.72);
+      cv.width = cv.height = 0; cm.width = cm.height = 0;
+      novos.push({ full, thumb });
+    }
+    edSlides = novos; gsFechar(); await mostrarSlidesEditor();
+    $('#ed-sl-info').textContent = `${novos.length} slide(s) gerados. Toque em Salvar para guardar.`;
+    aviso('Slides prontos. Toque em Salvar para guardar.', 4000);
+  } catch (e){ console.error(e); aviso('Não consegui desenhar os slides.'); b.disabled = false; b.textContent = 'Usar estes slides'; }
+}
+function gsBotao(){
+  const b = $('#ed-sl-gerar'); if (!b) return;
+  b.classList.toggle('oculto', !GS_ON() || !edHtml);
+  const tem = edAtual && lerLS(gsChave(), null);
+  b.textContent = tem ? '✏️ Editar os slides gerados' : '✨ Gerar slides do sermão';
+}
+$('#ed-sl-gerar').addEventListener('click', gsAbrir);
 
 /* ===================== SLIDES (envio para a nuvem) ===================== */
 let _sb = null, enviandoSlides = false;
