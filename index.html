@@ -390,11 +390,16 @@ li > .nota-linha{margin:.3em 0}
 #mp-faixa .nt i{font-style:normal;color:var(--txt)}
 #mp-faixa .btn{min-height:44px;min-width:44px;justify-content:center}
 #mp-faixa .btn.on{border-color:#E0463C;color:#E0463C}
+#ed-mapa-soltar.sobre{border-color:var(--ouro);background:rgba(201,162,39,.08)}
+.mp-tel{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--txt2);white-space:nowrap;max-width:22%;overflow:hidden;text-overflow:ellipsis}
+.mp-tel i{width:9px;height:9px;border-radius:50%;background:#888;flex:none}
+.mp-tel.ok i{background:#3FB950}.mp-tel.meio i{background:#F5D04C}
+.mp-telseg button{font-size:13px;padding:5px 10px}
 .mp-erro{position:absolute;left:16px;right:16px;bottom:16px;padding:12px 14px;border-radius:12px;background:var(--card);border:1px solid var(--t-amarelo,#E0B04F);color:var(--txt);font-size:15px}
 .mv-lista{max-height:42vh;overflow:auto;display:flex;flex-direction:column;gap:6px}
 .mv-item{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid var(--linha);background:var(--card);color:var(--txt);cursor:pointer;font-size:15px}
 .mv-item span{font-size:13px;color:var(--txt2)}
-@media (max-width:820px){ #pulpito.mp-ambos #leitura{margin-right:0;margin-bottom:45vh} #pulpito.mp-ambos #mp-painel{left:0;width:auto;top:auto;height:42vh;border-left:0;border-top:1px solid var(--linha)} #mp-faixa .ag{display:none} }
+@media (max-width:820px){ .mp-tel span{display:none} #pulpito.mp-ambos #leitura{margin-right:0;margin-bottom:45vh} #pulpito.mp-ambos #mp-painel{left:0;width:auto;top:auto;height:42vh;border-left:0;border-top:1px solid var(--linha)} #mp-faixa .ag{display:none} }
 .ed-sl-grade figcaption,.sl-mini span{font-size:13px!important;padding:2px 8px!important;position:absolute;left:5px;bottom:4px;font-size:11px;font-weight:700;background:rgba(0,0,0,.65);color:#fff;border-radius:5px;padding:1px 6px}
 .p-direita{display:flex;flex-direction:column;align-items:flex-end;gap:6px;max-width:46%;min-width:0}
 .p-direita .prox{max-width:100%}
@@ -921,7 +926,7 @@ li > .nota-linha{margin:.3em 0}
 /* ============================================================
    PREGADOR VISUAL — púlpito digital para vários pastores
    ============================================================ */
-const VERSAO = '2.21.0';
+const VERSAO = '2.22.0';
 
 // Banco de dados: tudo vem do config.js (já preenchido)
 const { SB_URL, SB_KEY, SCHEMA, BUCKET } = window.PV_CONFIG;
@@ -2042,7 +2047,7 @@ function mpEditorPintar(){
   $('#ed-mapa-remover').classList.toggle('oculto', !m);
   z.classList.toggle('cheio', !!m);
   z.innerHTML = m ? `<strong>✓ ${esc(m.titulo || 'Mapa')}</strong><br><span class="dica">Toque para trocar por outro arquivo .videira</span>`
-    : '<strong>Toque aqui para escolher o arquivo .videira</strong><br><span class="dica">Na Videira: Baixar › Cópia do mapa. No Mac, também dá para usar “Enviar ao Pregador Visual”.</span>';
+    : '<strong>Toque aqui para escolher o arquivo .videira</strong><br><span class="dica">ou arraste o arquivo para cá. Na Videira: Baixar › Cópia do mapa. No Mac, também dá para usar “Enviar ao Pregador Visual”.</span>';
   if (!m){ info.innerHTML = edMapa === null && edAtual && edAtual.mapa ? 'O mapa será tirado do sermão ao salvar.' : ''; return; }
   const kb = mpTamanho(m) / 1024, tam = kb < 1024 ? Math.max(1, Math.round(kb)) + ' KB' : (kb / 1024).toFixed(1) + ' MB';
   info.innerHTML = `${mpContar(m.dados.raiz)} tópicos · ${tam}` +
@@ -2051,15 +2056,19 @@ function mpEditorPintar(){
     (edMapa ? '<br>Toque em <b>Salvar</b> para guardar.' : '');
 }
 $('#ed-mapa-soltar').addEventListener('click', () => $('#ed-mapa-arq').click());
-$('#ed-mapa-arq').addEventListener('change', async e => {
-  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+// v2.22: também dá para arrastar o arquivo .videira para a caixa (no Mac)
+['dragover', 'dragenter'].forEach(ev => $('#ed-mapa-soltar').addEventListener(ev, e => { e.preventDefault(); $('#ed-mapa-soltar').classList.add('sobre'); }));
+$('#ed-mapa-soltar').addEventListener('dragleave', () => $('#ed-mapa-soltar').classList.remove('sobre'));
+$('#ed-mapa-soltar').addEventListener('drop', e => { e.preventDefault(); $('#ed-mapa-soltar').classList.remove('sobre'); const f = e.dataTransfer.files[0]; if (f) lerMapaArquivo(f); });
+$('#ed-mapa-arq').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) lerMapaArquivo(f); });
+async function lerMapaArquivo(f){
   try {
     const r = PVMapa.lerArquivo(await f.text());
     edMapa = mpNovo(r.titulo, r.dados); edMapaEntrega = false;
     if (!$('#ed-titulo').value.trim()) $('#ed-titulo').value = r.titulo;
     mpEditorPintar();
   } catch (x){ aviso(/Videira/.test(x && x.message) ? x.message : 'Não consegui ler este arquivo. Ele precisa ser a cópia .videira do mapa.', 6000); }
-});
+}
 $('#ed-mapa-remover').addEventListener('click', () => { if (confirm('Tirar o mapa mental deste sermão?')){ edMapa = null; edMapaEntrega = false; mpEditorPintar(); } });
 
 /* ---------- receber o mapa enviado pela Videira (?receber=videira) ---------- */
@@ -2104,6 +2113,7 @@ function mpPreaquecer(){
 
 /* ---------- púlpito: Só texto · Texto e mapa · Só mapa ---------- */
 let mp = null, mpModo = 'ambos', mpInfo = null, mpCaneta = false, mpTRiscos = null;
+let mpTelao = null, mpRv = 0, mpEnviando = null;   // v2.22: o mapa SEM anotações (é o que vai ao telão) e a versão dos riscos da caneta
 const mpTemMapa = () => MAPA_ON() && pAtual && pAtual.mapa && pAtual.mapa.dados && pAtual.mapa.dados.raiz;
 const mpControla = () => !!mp && mpModo !== 'texto';          // o passador mexe no mapa (decisão do Bispo, 21/12/2026)
 const mpClaro = () => document.documentElement.getAttribute('data-theme') === 'light';
@@ -2119,10 +2129,16 @@ function mpAbrir(){
   $('#pulpito').classList.add('mp-on');
   mp = PVMapa.criar($('#mp-painel'), {
     dados, papel: 'pulpito', estado: guardado, claro: mpClaro(), lacunas: false, ordem: 'fundo', layout: mpLayout(),
-    aoEstado(m){ mpInfo = m; const t = lerLS(K('mapaEst'), {}); t[pAtual.id] = m.estado; gravarLS(K('mapaEst'), t); mpFaixa(); },
+    aoAberto(m){ mpTelao = m.telao; mpRv = Date.now(); },
+    aoEstado(m){
+      mpInfo = m; const t = lerLS(K('mapaEst'), {}); t[pAtual.id] = m.estado; gravarLS(K('mapaEst'), t); mpFaixa();
+      // mapa no telão: acompanha cada tópico aberto
+      if (projEstado.mapa && projEstado.sermao_id === pAtual.id && JSON.stringify(projEstado.mapa.e) !== JSON.stringify(m.estado)){ projEstado.mapa = { ...projEstado.mapa, e: m.estado }; projEstado.t = Date.now(); enviarEstado(); }
+    },
     aoRiscos(r){
       if (!pAtual || !pAtual.mapa) return;
       pAtual = { ...pAtual, mapa: { ...pAtual.mapa, dados: { ...pAtual.mapa.dados, riscos: r } }, atualizado_em: agora(), _pendente: true };
+      mpRv = Date.now(); if (projEstado.mapa){ projEstado.mapa = { ...projEstado.mapa, rv: mpRv }; mpMandarRiscos(); enviarEstado(); }
       clearTimeout(mpTRiscos); mpTRiscos = setTimeout(() => dbGravar('sermoes', pAtual).then(() => sincronizar()).catch(console.error), 1500);
     },
     aoTecla: (key, code) => document.dispatchEvent(new KeyboardEvent('keydown', { key, code, bubbles: true })),
@@ -2133,7 +2149,7 @@ function mpAbrir(){
 function mpFechar(){
   if (mpTRiscos){ clearTimeout(mpTRiscos); mpTRiscos = null; if (pAtual && pAtual._pendente) dbGravar('sermoes', pAtual).then(() => sincronizar()).catch(console.error); }
   if (mp){ try { mp.destruir(); } catch {} mp = null; }
-  mpInfo = null; mpCaneta = false;
+  mpInfo = null; mpCaneta = false; mpTelao = null; if (mpEnviando){ clearTimeout(mpEnviando); mpEnviando = null; }
   $('#mp-painel').innerHTML = ''; $('#mp-faixa').innerHTML = '';
   $('#pulpito').classList.remove('mp-on', 'mp-texto', 'mp-ambos', 'mp-mapa');
 }
@@ -2155,21 +2171,82 @@ function mpFaixa(){
   const f = $('#mp-faixa'); if (!mp){ f.innerHTML = ''; return; }
   const ag = mpInfo && mpInfo.agora, px = mpInfo && mpInfo.proximo;
   const seguir = px ? (px.resposta ? 'a seguir: completar a lacuna' : 'a seguir: ' + esc(px.titulo)) : (mpInfo ? 'fim do mapa' : '');
-  f.innerHTML = `<span class="ag">${esc(ag ? ag.titulo : pAtual.mapa.titulo)}</span>
+  const temSl = slidesP.length > 0, noAr = !!projEstado.mapa;
+  f.innerHTML = `<span class="mp-tel" id="mp-tel" title="O que está no telão"><i></i><span></span></span>
+    ${temSl ? `<span class="seg mp-telseg"><button data-mp="tel-mapa" class="${noAr ? 'on' : ''}">Mapa</button><button data-mp="tel-slides" class="${noAr ? '' : 'on'}">Slides</button></span>` : ''}
+    <span class="ag">${esc(ag ? ag.titulo : pAtual.mapa.titulo)}</span>
     <span class="nt">${ag && ag.nota ? `<i>${esc(ag.nota)}</i>${seguir ? ' · ' : ''}` : ''}${seguir}</span>
     ${mpModo !== 'texto' ? `<button class="btn" data-mp="tudo" title="Ver tudo o que está aberto">⤢</button>
       <button class="btn${mpCaneta ? ' on' : ''}" data-mp="caneta" title="Caneta no mapa">✎</button>
       ${mpCaneta ? '<button class="btn" data-mp="borrar" title="Apagar o último risco">↶</button>' : ''}
       <button class="btn" data-mp="tema" title="Fechar tudo e voltar ao tema">⌂</button>` : ''}
+    <button class="btn${projEstado.preta ? ' on' : ''}" data-mp="preta" title="Tela preta no telão">◼</button>
     <button class="btn" data-mp="volta" title="Fechar o último aberto">−1</button><button class="btn prim" data-mp="abre">Abrir próximo</button>`;
+  mpStatus();
+}
+/* ---------- v2.22 · o mapa no telão ----------
+   O estado do telão leva mapa: { v, e, rv } (v = versão do mapa, e = o que está aberto, rv = versão dos riscos da caneta).
+   O mapa em si vai uma vez só, em pedaços, quando o projetor pede (pedido-mapa). Vai sempre o mapa SEM anotações. */
+const mpVersao = () => pAtual && pAtual.mapa ? String(pAtual.mapa.em || pAtual.mapa.mapa_id || 'm') : '';
+function mpPorNoAr(){
+  if (!mp || !pAtual) return;
+  if (projEstado.sermao_id !== pAtual.id) projEstado = { sermao_id: pAtual.id, titulo: pAtual.titulo, slides: slidesP.map(x => x.url), atual: null, preta: false, t: 0, mapa: null };
+  conectarProjetor(); iniciarBatida();
+  projEstado.mapa = { v: mpVersao(), e: mp.estado(), rv: mpRv }; projEstado.preta = false; projEstado.quadro = null; projEstado.t = Date.now();
+  enviarEstado(); pintarSlides(); mpFaixa();
+}
+function mpTirarDoAr(){ projEstado.mapa = null; projEstado.t = Date.now(); enviarEstado(); pintarSlides(); mpFaixa(); }
+// abrir um tópico põe o mapa no telão, a não ser que o telão esteja mostrando um slide, o quadro ou a tela preta
+function mpAuto(){ if (!projEstado.mapa && !projEstado.atual && !projEstado.quadro && !projEstado.preta) mpPorNoAr(); }
+function mpPasso(d){ if (!mp) return; mp.passo(d); mpAuto(); }
+function mpResponderProjetor(p){
+  if (!p || !mp || !mpTelao || !pAtual || p.sermao_id !== pAtual.id || p.v !== mpVersao() || !canal || !canalOk) return;
+  if (p.so === 'riscos') return mpMandarRiscos();
+  if (mpEnviando) return;                                    // já está mandando
+  // o telão usa o desenho original do mapa (no iPad, "Texto e mapa" mostra em lista)
+  const orig = pAtual.mapa.dados, paraTelao = { ...mpTelao, lay: orig.lay || 'dois' }; if (orig.tema) paraTelao.tema = orig.tema;
+  const pedacos = PVMapa.fatiar(paraTelao, pAtual.id + '|' + p.v);
+  let i = 0;
+  const um = () => {
+    if (i >= pedacos.length || !canal){ mpEnviando = null; mpMandarRiscos(); return; }
+    canal.send({ type: 'broadcast', event: 'mapa', payload: pedacos[i++] }).catch(() => {});
+    mpEnviando = setTimeout(um, 150);                         // um pequeno intervalo entre os pedaços
+  };
+  um();
+}
+function mpMandarRiscos(){
+  if (!canal || !canalOk || !pAtual || !pAtual.mapa) return;
+  canal.send({ type: 'broadcast', event: 'mapa-riscos', payload: { k: pAtual.id + '|' + mpVersao(), rv: mpRv, riscos: pAtual.mapa.dados.riscos || [] } }).catch(() => {});
+}
+// outro aparelho mudou o telão: este acompanha
+function mpDeOutroAparelho(m){
+  if (!mp || !m || m.v !== mpVersao() || !m.e) return;
+  if (JSON.stringify(m.e) !== JSON.stringify(mp.estado())) mp.porEstado(m.e);
+}
+function mpStatus(){
+  const el = $('#mp-tel'); if (!el || !mp) return;
+  const vivo = Date.now() - ultimoVivo < 12000;
+  let tipo = '', txt;
+  if (!navigator.onLine) txt = 'Sem internet · o telão fica como está';
+  else if (!canalOk) txt = 'Conectando ao telão…';
+  else if (!vivo) txt = 'Projetor não está aberto';
+  else if (projEstado.mapa && !projetorMapa){ tipo = 'meio'; txt = 'Projetor desatualizado: atualize-o (↻ no canto da tela dele)'; }
+  else { tipo = 'ok'; txt = projEstado.preta ? 'Telão: tela preta' : projEstado.mapa ? 'Telão: mapa' : projEstado.quadro ? 'Telão: quadro' : projEstado.atual ? 'Telão: slide ' + projEstado.atual : 'Telão: nada no ar'; }
+  el.className = 'mp-tel ' + tipo; el.querySelector('span').textContent = txt;
+  $$('#mp-faixa [data-mp="tel-mapa"]').forEach(b => b.classList.toggle('on', !!projEstado.mapa));
+  $$('#mp-faixa [data-mp="tel-slides"]').forEach(b => b.classList.toggle('on', !projEstado.mapa));
+  $$('#mp-faixa [data-mp="preta"]').forEach(b => b.classList.toggle('on', !!projEstado.preta));
 }
 $('#mp-faixa').addEventListener('click', e => {
   const b = e.target.closest('[data-mp]'); if (!b || !mp) return;
   const a = b.dataset.mp;
-  if (a === 'abre') mp.passo(1);
-  else if (a === 'volta') mp.passo(-1);
-  else if (a === 'tudo') mp.tudo();
+  if (a === 'abre') mpPasso(1);
+  else if (a === 'volta') mpPasso(-1);
+  else if (a === 'tudo'){ mp.tudo(); mpAuto(); }
   else if (a === 'tema'){ if (confirm('Fechar todos os tópicos e voltar ao tema do mapa?')) mp.fechar(); }
+  else if (a === 'tel-mapa') mpPorNoAr();
+  else if (a === 'tel-slides') mpTirarDoAr();
+  else if (a === 'preta'){ projEstado.preta = !projEstado.preta; projEstado.t = Date.now(); if (!projEstado.preta && !projEstado.atual && !projEstado.quadro) projEstado.mapa = projEstado.mapa || { v: mpVersao(), e: mp.estado(), rv: mpRv }; conectarProjetor(); iniciarBatida(); enviarEstado(); pintarSlides(); mpStatus(); }
   else if (a === 'caneta'){ mpCaneta = !mpCaneta; mp.caneta(mpCaneta ? '#E0463C' : null); mpFaixa(); }
   else if (a === 'borrar') mp.borrar();
 });
@@ -3480,19 +3557,27 @@ window.addEventListener('orientationchange', () => setTimeout(ajustarFolga, 300)
 
 
 /* ===================== SLIDES NO PÚLPITO + PROJETOR ===================== */
-let slidesP = [], urlsPulpito = [];
-let projEstado = { sermao_id: null, titulo: '', slides: [], atual: null, preta: false, t: 0 };
-let canal = null, canalOk = false, ultimoVivo = 0, batida = null, faltamEnviar = 0;
+let slidesP = [], urlsPulpito = [], slRolado = null;   // slRolado: último slide para o qual a lista fixa já rolou
+let projEstado = { sermao_id: null, titulo: '', slides: [], atual: null, preta: false, t: 0, mapa: null };
+// v2.22: há o que mandar ao projetor? slides, quadro ou mapa mental
+const temProj = () => !!(slidesP.length || projEstado.quadro || projEstado.mapa || (typeof mpTemMapa === 'function' && mpTemMapa()));
+let canal = null, canalOk = false, ultimoVivo = 0, batida = null, faltamEnviar = 0, projetorMapa = false;
 async function prepararSlides(){
   soltarUrls(urlsPulpito);
   const lista = (pAtual.slides || []);
   $('#sl-pill').classList.toggle('oculto', !lista.length);
-  if (!lista.length){ slidesP = []; $('#pulpito').classList.remove('sl-fixo'); abrirSlides(false); pararBatida(); return; }
+  if (!lista.length){
+    slidesP = []; $('#pulpito').classList.remove('sl-fixo'); abrirSlides(false);
+    // v2.22: sermão só com mapa mental também conversa com o projetor
+    if (mpTemMapa()){ if (projEstado.sermao_id !== pAtual.id) projEstado = { sermao_id: pAtual.id, titulo: pAtual.titulo, slides: [], atual: null, preta: false, t: 0, mapa: null }; else projEstado.slides = []; conectarProjetor(); iniciarBatida(); }
+    else pararBatida();
+    return;
+  }
   const locais = Object.fromEntries((await dbSlidesDe(pAtual.id)).map(r => [r.n, r]));
   faltamEnviar = Object.values(locais).filter(r => !r.enviado).length;
   slidesP = lista.map(x => ({ n: x.n, url: urlSlide(x.path), mini: locais[x.n] ? (urlsPulpito[urlsPulpito.length] = URL.createObjectURL(locais[x.n].thumb)) : urlSlide(x.path) }));
   // novo sermão = projetor começa em tela preta; mesmo sermão = mantém onde estava
-  if (projEstado.sermao_id !== pAtual.id) projEstado = { sermao_id: pAtual.id, titulo: pAtual.titulo, slides: slidesP.map(x => x.url), atual: null, preta: false, t: 0 };   // t: 0 = ainda não tocou em nada (não muda o projetor)
+  if (projEstado.sermao_id !== pAtual.id) projEstado = { sermao_id: pAtual.id, titulo: pAtual.titulo, slides: slidesP.map(x => x.url), atual: null, preta: false, t: 0, mapa: null };   // t: 0 = ainda não tocou em nada (não muda o projetor)
   else projEstado.slides = slidesP.map(x => x.url);
   $('#sl-grade').innerHTML = slidesP.map(x => `<button class="sl-mini" data-n="${x.n}"><img src="${x.mini}" alt="" loading="lazy"><span>${x.n}</span></button>`).join('');
   conectarProjetor(); iniciarBatida(); pintarSlides(); rearmarAuto(); aplicarFixo();
@@ -3502,11 +3587,11 @@ function pintarSlides(){
   pintarMarcas(); pintarModo();
   if (!slidesP.length) return;
   $$('#sl-grade .sl-mini').forEach(b => b.classList.toggle('atual', +b.dataset.n === projEstado.atual && !projEstado.quadro));
-  if (fixoAtivo()){ const a = $('#sl-grade .sl-mini.atual'); if (a){ const g = $('#sl-grade'), r = a.getBoundingClientRect(), gr = g.getBoundingClientRect(); if (r.top < gr.top || r.bottom > gr.bottom) a.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } }
+  if (fixoAtivo() && projEstado.atual !== slRolado){ slRolado = projEstado.atual; const a = $('#sl-grade .sl-mini.atual'); if (a){ const g = $('#sl-grade'), r = a.getBoundingClientRect(), gr = g.getBoundingClientRect(); if (r.top < gr.top || r.bottom > gr.bottom) a.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } }
   $('#sl-painel').classList.toggle('preta', projEstado.preta);
   $('#sl-preta').classList.toggle('on', projEstado.preta);
   $('#sl-preta').textContent = projEstado.preta ? 'Voltar o slide' : 'Tela preta';
-  $('#sl-rot').textContent = projEstado.preta ? 'Tela preta' : projEstado.quadro ? `Quadro ${projEstado.quadro}` : projEstado.atual ? `Slide ${projEstado.atual}/${slidesP.length}` : `Slides (${slidesP.length})`;
+  $('#sl-rot').textContent = projEstado.preta ? 'Tela preta' : projEstado.mapa ? 'Mapa no telão' : projEstado.quadro ? `Quadro ${projEstado.quadro}` : projEstado.atual ? `Slide ${projEstado.atual}/${slidesP.length}` : `Slides (${slidesP.length})`;
   const vivo = Date.now() - ultimoVivo < 12000;
   const tipo = !canalOk ? '' : vivo ? 'ok' : 'meio';
   const txt = !navigator.onLine ? 'Sem internet no iPad · a projeção volta quando a conexão voltar' : !canalOk ? 'Conectando…' : vivo ? 'Projetor conectado' : 'Projetor não está aberto';
@@ -3559,27 +3644,28 @@ function abrirSlides(on){
 }
 $('#sl-pill').addEventListener('click', e => { e.stopPropagation(); $('#menu-topicos').classList.add('oculto'); abrirSlides(); });
 function projetar(n, peloAuto){
-  projEstado.atual = n; projEstado.preta = false; projEstado.quadro = null; projEstado.vista = null; projEstado.t = Date.now();
-  enviarEstado(); pintarSlides();
+  projEstado.atual = n; projEstado.preta = false; projEstado.quadro = null; projEstado.vista = null; projEstado.mapa = null; projEstado.t = Date.now();
+  enviarEstado(); pintarSlides(); if (typeof mpStatus === 'function') mpStatus();
   if (!peloAuto) rearmarAuto();
 }
 $('#sl-grade').addEventListener('click', e => { const b = e.target.closest('.sl-mini'); if (b) projetar(+b.dataset.n); });
 $('#sl-ant').addEventListener('click', () => { const n = projEstado.atual || 1; if (n > 1) projetar(n - 1); else projetar(1); });
 $('#sl-seg').addEventListener('click', () => { const n = projEstado.atual || 0; if (n < slidesP.length) projetar(n + 1); else aviso('Último slide'); });
-$('#sl-preta').addEventListener('click', () => { projEstado.preta = !projEstado.preta; projEstado.t = Date.now(); if (!projEstado.preta) rearmarAuto(); enviarEstado(); pintarSlides(); });
+$('#sl-preta').addEventListener('click', () => { projEstado.preta = !projEstado.preta; projEstado.t = Date.now(); if (!projEstado.preta) rearmarAuto(); enviarEstado(); pintarSlides(); mpStatus(); });
 
 function conectarProjetor(){
   if (canal || !sb() || !USUARIO || !USUARIO.codigo) return;
   canal = sb().channel('pv-proj-' + USUARIO.codigo, { config: { broadcast: { self: false } } });
-  canal.on('broadcast', { event: 'vivo' }, () => { ultimoVivo = Date.now(); pintarSlides(); })
+  canal.on('broadcast', { event: 'vivo' }, ({ payload: v }) => { ultimoVivo = Date.now(); projetorMapa = !!(v && v.mapa); pintarSlides(); mpStatus(); })
        .on('broadcast', { event: 'estado' }, ({ payload: e }) => {
          if (!e || (e.t || 0) <= (projEstado.t || 0)) return;
-         if (e.sermao_id === projEstado.sermao_id){ projEstado.atual = e.atual; projEstado.preta = e.preta; projEstado.quadro = e.quadro || null; }
-         projEstado.t = e.t; pintarSlides();
+         if (e.sermao_id === projEstado.sermao_id){ projEstado.atual = e.atual; projEstado.preta = e.preta; projEstado.quadro = e.quadro || null; projEstado.mapa = e.mapa || null; mpDeOutroAparelho(e.mapa); }
+         projEstado.t = e.t; pintarSlides(); mpStatus();
        })
-       .on('broadcast', { event: 'pedido' }, () => { if ($('#pulpito').classList.contains('ativa') && (slidesP.length || projEstado.quadro)) enviarEstado(); })
+       .on('broadcast', { event: 'pedido' }, () => { if ($('#pulpito').classList.contains('ativa') && temProj()) enviarEstado(); })
+       .on('broadcast', { event: 'pedido-mapa' }, ({ payload: p }) => mpResponderProjetor(p))
        .on('broadcast', { event: 'pedido-tinta' }, ({ payload: p }) => { if (window.pvTinta) window.pvTinta.responder(p); })
-       .subscribe(st => { canalOk = st === 'SUBSCRIBED'; pintarSlides(); if (canalOk && (slidesP.length || projEstado.quadro)) enviarEstado(); });
+       .subscribe(st => { canalOk = st === 'SUBSCRIBED'; pintarSlides(); mpStatus(); if (canalOk && temProj()) enviarEstado(); });
 }
 function enviarEstado(){
   if (!canal || !canalOk) return;
@@ -3588,7 +3674,7 @@ function enviarEstado(){
   const tv = window.pvTinta && chT ? window.pvTinta.v(chT) : undefined;
   canal.send({ type: 'broadcast', event: 'estado', payload: tv === undefined ? projEstado : { ...projEstado, tv } }).catch(() => {});
 }
-function iniciarBatida(){ pararBatida(); batida = setInterval(() => { if ($('#pulpito').classList.contains('ativa') && (slidesP.length || projEstado.quadro)){ enviarEstado(); pintarSlides(); } }, 4000); }
+function iniciarBatida(){ pararBatida(); batida = setInterval(() => { if ($('#pulpito').classList.contains('ativa') && temProj()){ enviarEstado(); pintarSlides(); mpStatus(); } }, 4000); }
 function pararBatida(){ if (batida) clearInterval(batida); batida = null; }
 window.addEventListener('online', () => { if (slidesP.length) pintarSlides(); });
 window.addEventListener('offline', () => { if (slidesP.length) pintarSlides(); });
@@ -3897,7 +3983,7 @@ function marcaNaLinha(){
 }
 function rearmarAuto(){ ultimoAuto = marcaNaLinha(); }      // segue a partir da próxima marcação
 function verificarAuto(){
-  if (!slAuto || !cron.inicio || projEstado.preta || !slidesP.length || !$('#pulpito').classList.contains('ativa')) return;
+  if (!slAuto || !cron.inicio || projEstado.preta || projEstado.mapa || !slidesP.length || !$('#pulpito').classList.contains('ativa')) return;   // v2.22: o automático não tira o mapa do telão
   const idx = marcaNaLinha();
   if (idx > ultimoAuto){            // só para a frente: rolar para trás não troca o slide
     ultimoAuto = idx;
@@ -4187,8 +4273,8 @@ document.addEventListener('keydown', e => {
     e.preventDefault();
     if (Date.now() - ultimoCron > 600){ ultimoCron = Date.now(); alternarCron(); }   // evita duplo disparo
   }
-  else if (['PageDown', 'ArrowRight', 'ArrowDown'].includes(k)){ e.preventDefault(); if (mpControla()) mp.passo(1); else topicoSeguinte(); }
-  else if (['PageUp', 'ArrowLeft', 'ArrowUp'].includes(k)){ e.preventDefault(); if (mpControla()) mp.passo(-1); else topicoAnterior(); }
+  else if (['PageDown', 'ArrowRight', 'ArrowDown'].includes(k)){ e.preventDefault(); if (mpControla()) mpPasso(1); else topicoSeguinte(); }
+  else if (['PageUp', 'ArrowLeft', 'ArrowUp'].includes(k)){ e.preventDefault(); if (mpControla()) mpPasso(-1); else topicoAnterior(); }
 });
 
 /* ===================== MANTER A TELA ACESA ===================== */
@@ -4705,9 +4791,9 @@ iniciar();
   }
   function projetarQuadro(p){
     if (!pAtual) return;
-    if (projEstado.sermao_id !== pAtual.id) projEstado = { sermao_id: pAtual.id, titulo: pAtual.titulo, slides: slidesP.map(x => x.url), atual: null, preta: false, t: 0 };
+    if (projEstado.sermao_id !== pAtual.id) projEstado = { sermao_id: pAtual.id, titulo: pAtual.titulo, slides: slidesP.map(x => x.url), atual: null, preta: false, t: 0, mapa: null };
     conectarProjetor(); iniciarBatida();
-    projEstado.quadro = p; projEstado.preta = false; projEstado.t = Date.now();
+    projEstado.mapa = null; projEstado.quadro = p; projEstado.preta = false; projEstado.t = Date.now();
     projEstado.vista = null; sincVista();
     enviarEstado(); pintarSlides(); enviarTinta('q' + p);
   }

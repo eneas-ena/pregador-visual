@@ -10,6 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
 <script src="config.js"></script>
 <script src="supabase.min.js"></script>
+<script src="mapa-videira.js"></script>
 <style>
 :root{ --fundo:#000; --painel:#0F1B33; --ouro:#C9A227; --txt:#F2EEE3; --txt2:#B9C0D3; --linha:rgba(201,162,39,.3); }
 :root[data-theme="light"]{ --fundo:#fff; --painel:#FBF7EE; --ouro:#9A7B12; --txt:#14213F; --txt2:#55607A; --linha:rgba(15,27,51,.18); }
@@ -76,6 +77,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #cantos{z-index:25}
 #atualizar.novo{background:#C9A227;color:#0F1B33;border-color:#C9A227}
 #atualizar-espera{margin-top:4px}
+/* v2.22: mapa mental da Videira no telão (por cima do slide; tela preta, letreiro e controles continuam por cima dele) */
+#mapa{position:fixed;inset:0;z-index:2;opacity:0;pointer-events:none;transition:opacity .35s ease;background:#000}
+#mapa.on{opacity:1}
 body.com-aviso #aviso-on{display:inline}
 </style>
 </head>
@@ -84,6 +88,7 @@ body.com-aviso #aviso-on{display:inline}
 <img class="camada" id="camB" alt="">
 <div id="quadro"></div>
 <canvas id="tinta"></canvas>
+<div id="mapa"></div>
 
 <div id="espera">
   <img src="icon-512.png" alt="">
@@ -129,7 +134,7 @@ body.com-aviso #aviso-on{display:inline}
 </div>
 
 <script>
-const VERSAO = '2.18.0';
+const VERSAO = '2.22.0';
 const { SB_URL, SB_KEY } = window.PV_CONFIG;
 const $ = s => document.querySelector(s);
 document.querySelectorAll('[data-versao]').forEach(e => e.textContent = 'v' + VERSAO);
@@ -186,7 +191,7 @@ const LUA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 function tema(t){ document.documentElement.setAttribute('data-theme', t); $('#tema').innerHTML = t === 'light' ? LUA : SOL; try { localStorage.setItem('pv.projetor.tema', t); } catch {} }
 let temaSalvo = 'dark'; try { temaSalvo = localStorage.getItem('pv.projetor.tema') || 'dark'; } catch {}
 tema(temaSalvo);
-$('#tema').onclick = () => tema(document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light');
+$('#tema').onclick = () => { tema(document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light'); if (typeof mpT !== 'undefined' && mpT) mpT.aparencia({ claro: document.documentElement.getAttribute('data-theme') === 'light' }); };
 
 /* tela cheia */
 function telaCheia(){ if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {}); else document.exitFullscreen(); }
@@ -308,7 +313,7 @@ $('#trocar').addEventListener('click', e => {
   if (canal){ sb.removeChannel(canal); canal = null; }
   if (vigia){ clearInterval(vigia); vigia = null; }
   if (location.search) history.replaceState(null, '', location.pathname);
-  mostrar(null); ultimoEstado = 0; ultimoToque = 0; $('#codigo').value = '';
+  mostrar(null); mapaNoTelao(null, null); ultimoEstado = 0; ultimoToque = 0; $('#codigo').value = '';
   pedirCodigo();
 });
 
@@ -319,18 +324,20 @@ function conectar(codigo){
   canal = sb.channel('pv-proj-' + codigo, { config: { broadcast: { self: false } } });
   canal.on('broadcast', { event: 'estado' }, ({ payload: e }) => {
     ultimoEstado = Date.now();
-    canal.send({ type: 'broadcast', event: 'vivo', payload: {} }).catch(() => {});
+    canal.send({ type: 'broadcast', event: 'vivo', payload: { v: VERSAO, mapa: 1 } }).catch(() => {});
     estado('ok', 'iPad conectado' + (e.titulo ? ' · ' + e.titulo : ''));
     $('#espera').classList.add('fora');
     preCarregar(e.slides || []);
     // vários aparelhos podem estar abertos: só vale o último toque de verdade
     if ((e.t || 0) < ultimoToque) return;
     ultimoToque = e.t || 0;
-    const quadro = !e.preta && e.quadro ? e.quadro : null;        // v2.12: quadro em marfim no lugar do slide
-    const url = (!quadro && !e.preta && e.atual && e.slides) ? e.slides[e.atual - 1] : null;
+    const noMapa = !e.preta && e.mapa ? e.mapa : null;            // v2.22: mapa mental no lugar do slide
+    const quadro = !noMapa && !e.preta && e.quadro ? e.quadro : null;        // v2.12: quadro em marfim no lugar do slide
+    const url = (!noMapa && !quadro && !e.preta && e.atual && e.slides) ? e.slides[e.atual - 1] : null;
     mostrar(url);
     $('#quadro').classList.toggle('on', !!quadro);
     atualizarTinta(e, url, quadro);
+    mapaNoTelao(e.sermao_id, noMapa);
   });
   // v2.11: traços da caneta e laser vindos do iPad
   canal.on('broadcast', { event: 'tinta' }, ({ payload: p }) => {
@@ -338,6 +345,16 @@ function conectar(codigo){
     const k = chaveT(p.sermao_id, p.n);
     tCache[k] = p.tracos || []; tVer[k] = p.tv;
     if (k === tKey) pintarTinta();
+  });
+  // v2.22: o mapa chega em pedaços; os riscos da caneta, à parte
+  canal.on('broadcast', { event: 'mapa' }, ({ payload: p }) => {
+    const r = juntar(p); if (!r || !p || p.k !== mpQuer) return;
+    mpDados = r; mpChave = p.k; criarMapa();
+  });
+  canal.on('broadcast', { event: 'mapa-riscos' }, ({ payload: p }) => {
+    if (!p || p.k !== mpChave) return;
+    mpRv = p.rv; mpRiscos = p.riscos || [];
+    if (mpT) mpT.riscos(mpRiscos);
   });
   canal.on('broadcast', { event: 'zoom' }, ({ payload: p }) => {
     if (!p || chaveT(p.sermao_id, p.n) !== tKey) return;
@@ -468,6 +485,32 @@ function animarLaser(){
 ['#camA', '#camB'].forEach(s => $(s).addEventListener('load', () => setTimeout(aplicarVista, 0)));
 addEventListener('resize', aplicarVista);
 
+/* ===== v2.22: MAPA MENTAL DA VIDEIRA NO TELÃO =====
+   Desenhado pela própria Videira (iframe ../videira/index.html?visor=1, papel "telão": não aceita toque).
+   Chega uma vez, sem as anotações do pregador; depois só o estado (o que está aberto). */
+const juntar = window.PVMapa ? PVMapa.juntador() : () => null;
+let mpT = null, mpChave = null, mpQuer = null, mpDados = null, mpE = null, mpRv = null, mpRiscos = [], mpPedido = 0, mpPedidoR = 0;
+function mapaNoTelao(sermao_id, m){
+  const box = $('#mapa');
+  if (!m || !window.PVMapa){ box.classList.remove('on'); return; }
+  const chave = sermao_id + '|' + m.v;
+  mpE = m.e || null;
+  box.classList.add('on');
+  if (chave !== mpChave){
+    mpQuer = chave;
+    if (Date.now() - mpPedido > 4000){ mpPedido = Date.now(); canal.send({ type: 'broadcast', event: 'pedido-mapa', payload: { sermao_id, v: m.v } }).catch(() => {}); }
+    return;
+  }
+  if (mpT && mpE && JSON.stringify(mpE) !== JSON.stringify(mpT.estado())) mpT.porEstado(mpE);
+  if (m.rv && m.rv !== mpRv && Date.now() - mpPedidoR > 4000){ mpPedidoR = Date.now(); canal.send({ type: 'broadcast', event: 'pedido-mapa', payload: { sermao_id, v: m.v, so: 'riscos' } }).catch(() => {}); }
+}
+function criarMapa(){
+  if (mpT){ try { mpT.destruir(); } catch {} mpT = null; }
+  $('#mapa').innerHTML = ''; mpRv = null; mpRiscos = [];
+  mpT = PVMapa.criar($('#mapa'), { dados: mpDados, papel: 'telao', estado: mpE, claro: document.documentElement.getAttribute('data-theme') === 'light',
+    aoErro: t => console.warn('mapa:', t) });
+}
+
 /* ===== ATUALIZAÇÃO DO PROJETOR ===== */
 async function versaoPublicada(){
   try { const r = await fetch('projetor.html?nc=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return null; const m = (await r.text()).match(/const VERSAO = '([^']+)'/); return m ? m[1] : null; }
@@ -475,7 +518,7 @@ async function versaoPublicada(){
 }
 async function atualizarProjetor(){
   try {
-    if ('serviceWorker' in navigator){ const regs = await navigator.serviceWorker.getRegistrations(); await Promise.all(regs.map(r => r.unregister())); }
+    if ('serviceWorker' in navigator){ const regs = await navigator.serviceWorker.getRegistrations(); await Promise.all(regs.filter(r => r.scope.includes('/pregador-visual/')).map(r => r.unregister())); }
     if (window.caches){ const ks = await caches.keys(); await Promise.all(ks.filter(k => k.startsWith('pvisual-')).map(k => caches.delete(k))); }
   } catch {}
   const u = new URL(location.href); u.searchParams.set('atualizado', Date.now()); location.replace(u.href);   // mantém o código no endereço

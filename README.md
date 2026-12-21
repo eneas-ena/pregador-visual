@@ -9,13 +9,13 @@ Púlpito digital para o iPad: sermão, hora, cronômetro e textos bíblicos numa
 - App feito em página web; pode ser instalado na tela inicial do iPad, iPhone ou Mac.
 - Os dados ficam salvos no Supabase, por isso aparecem iguais em todos os aparelhos.
 
-## Mapa mental da Videira (v2.21, só para o administrador por enquanto)
+## Mapa mental da Videira (v2.21–2.22, só para o administrador por enquanto)
 
 - Um sermão pode levar um mapa mental da Videira. O mapa chega pelo botão "Enviar ao Pregador Visual" da Videira, ou por um arquivo `.videira` escolhido no editor do sermão.
 - No púlpito há três telas: **Só texto**, **Texto e mapa** (a tela inicial) e **Só mapa**. Nas duas com mapa, o passador abre e fecha os tópicos do mapa.
 - O mapa é desenhado pela própria Videira (0.5.0 ou mais nova), dentro do Pregador; a ponte é o arquivo `mapa-videira.js`.
 - Banco: coluna `mapa` em `pregador.sermoes` (arquivo `schema-v2.21.sql`).
-- Ainda falta (etapa 3): mostrar o mapa no telão (projetor).
+- Telão (v2.22): abrir um tópico põe o mapa no telão; tocar num slide volta aos slides; na faixa de baixo, **Mapa | Slides** alterna e **◼** é a tela preta. O mapa vai ao projetor uma vez, sem as anotações do pregador; depois só o que está aberto. O projetor precisa estar na v2.22 (botão ↻ no canto dele).
 
 ## Observações
 
