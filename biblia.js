@@ -568,5 +568,5 @@
     }).filter(Boolean);
     return blocos.join(' … ');
   }
-  window.PVBiblia = { versao: '2.20.0', lerEpub, guardar, apagar, texto, idDoNome, siglaDoTitulo };
+  window.PVBiblia = { versao: '2.21.0', lerEpub, guardar, apagar, texto, idDoNome, siglaDoTitulo };
 })();

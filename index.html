@@ -21,6 +21,7 @@
 <script src="ajuda.js"></script>
 <script src="fflate.min.js"></script>
 <script src="biblia.js"></script>
+<script src="mapa-videira.js"></script>
 <script src="mammoth.min.js"></script>
 <script src="supabase.min.js"></script>
 <style>
@@ -372,6 +373,28 @@ li > .nota-linha{margin:.3em 0}
 .gsl .linha-c{display:grid;grid-template-columns:32% 1fr;align-items:baseline;border-top:.25cqw solid var(--s-acento);padding:1.2cqw 0}
 .gsl .linha-c b{font-size:3.6cqw}
 .gsl .linha-c span{font-size:2.8cqw;opacity:.85}
+/* v2.21 · mapa mental da Videira no púlpito */
+.mp-seg{text-transform:none;letter-spacing:0}
+.mp-seg button{font-size:14px;padding:6px 12px;white-space:nowrap}
+#mp-painel,#mp-faixa{display:none}
+#pulpito.mp-on #mp-faixa{display:flex}
+#pulpito.mp-ambos #mp-painel,#pulpito.mp-mapa #mp-painel{display:block}
+#mp-painel{position:absolute;right:0;top:var(--mp-topo,118px);bottom:calc(62px + env(safe-area-inset-bottom));width:48%;border-left:1px solid var(--linha);background:var(--bg);overflow:hidden;z-index:5}
+#pulpito.mp-ambos #leitura{margin-right:48%}
+#pulpito.mp-mapa #leitura{display:none}
+#pulpito.mp-mapa #mp-painel{left:0;width:auto;border-left:0}
+#pulpito.mp-on #leitura{padding-bottom:70px}
+#mp-faixa{position:absolute;left:0;right:0;bottom:0;min-height:62px;padding:8px calc(14px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));border-top:1px solid var(--linha);background:var(--card);align-items:center;gap:8px;font-size:16px;z-index:21}
+#mp-faixa .ag{color:var(--ouro);font-weight:700;white-space:nowrap;max-width:32%;overflow:hidden;text-overflow:ellipsis}
+#mp-faixa .nt{color:var(--txt2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1}
+#mp-faixa .nt i{font-style:normal;color:var(--txt)}
+#mp-faixa .btn{min-height:44px;min-width:44px;justify-content:center}
+#mp-faixa .btn.on{border-color:#E0463C;color:#E0463C}
+.mp-erro{position:absolute;left:16px;right:16px;bottom:16px;padding:12px 14px;border-radius:12px;background:var(--card);border:1px solid var(--t-amarelo,#E0B04F);color:var(--txt);font-size:15px}
+.mv-lista{max-height:42vh;overflow:auto;display:flex;flex-direction:column;gap:6px}
+.mv-item{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid var(--linha);background:var(--card);color:var(--txt);cursor:pointer;font-size:15px}
+.mv-item span{font-size:13px;color:var(--txt2)}
+@media (max-width:820px){ #pulpito.mp-ambos #leitura{margin-right:0;margin-bottom:45vh} #pulpito.mp-ambos #mp-painel{left:0;width:auto;top:auto;height:42vh;border-left:0;border-top:1px solid var(--linha)} #mp-faixa .ag{display:none} }
 .ed-sl-grade figcaption,.sl-mini span{font-size:13px!important;padding:2px 8px!important;position:absolute;left:5px;bottom:4px;font-size:11px;font-weight:700;background:rgba(0,0,0,.65);color:#fff;border-radius:5px;padding:1px 6px}
 .p-direita{display:flex;flex-direction:column;align-items:flex-end;gap:6px;max-width:46%;min-width:0}
 .p-direita .prox{max-width:100%}
@@ -734,6 +757,14 @@ li > .nota-linha{margin:.3em 0}
         <button class="btn perigo oculto" id="ed-sl-remover" style="margin-top:10px">Remover slides</button>
       </div>
 
+      <div class="secao oculto" id="ed-mapa-sec">
+        <h2>Mapa mental (Videira) <span class="dica" style="margin:0;font-family:inherit">opcional</span></h2>
+        <div class="soltar" id="ed-mapa-soltar"></div>
+        <input type="file" id="ed-mapa-arq" accept=".videira,application/json" class="oculto">
+        <div id="ed-mapa-info" class="dica"></div>
+        <button class="btn perigo oculto" id="ed-mapa-remover" style="margin-top:10px">Tirar o mapa</button>
+      </div>
+
       <div class="secao">
         <h2><span>Textos bíblicos <select id="ed-versao" class="oculto" title="Versão da Bíblia" style="width:auto;padding:4px 8px;font-size:14px;margin-left:6px"></select></span>
           <button class="btn" id="ed-add-texto">
@@ -790,6 +821,7 @@ li > .nota-linha{margin:.3em 0}
   <div class="p-sub">
     <span><span id="p-topico">Início</span><span class="versao v-mob" data-versao></span><button class="p-base p-base-mob oculto" id="p-base2"><span id="p-base-ref2"></span></button></span>
     <div class="p-direita">
+      <div class="seg mp-seg oculto" id="mp-seg"><button data-v="texto">Só texto</button><button data-v="ambos">Texto e mapa</button><button data-v="mapa">Só mapa</button></div>
       <div class="prox" id="p-prox">
         <button id="p-prox-ir"></button>
         <button id="p-prox-menu" title="Todos os tópicos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
@@ -839,6 +871,8 @@ li > .nota-linha{margin:.3em 0}
   </div>
   <div id="menu-topicos" class="menu-topicos oculto"></div>
   <div id="leitura"><article id="conteudo"></article><div class="fim-sermao"></div></div>
+  <div id="mp-painel"></div>
+  <div id="mp-faixa"></div>
   <div id="ct-fundo" class="ct-fundo oculto"></div>
   <div id="caixa-texto" class="caixa-texto oculto" role="dialog">
     <div class="ct-cab"><span class="ct-rot">TEXTO BÍBLICO</span><b id="ct-ref"></b><div id="ct-versoes"></div>
@@ -887,7 +921,7 @@ li > .nota-linha{margin:.3em 0}
 /* ============================================================
    PREGADOR VISUAL — púlpito digital para vários pastores
    ============================================================ */
-const VERSAO = '2.20.0';
+const VERSAO = '2.21.0';
 
 // Banco de dados: tudo vem do config.js (já preenchido)
 const { SB_URL, SB_KEY, SCHEMA, BUCKET } = window.PV_CONFIG;
@@ -918,7 +952,7 @@ const TRADUZ = IDIOMA !== 'pt';
 const LOCALE = IDIOMA === 'en' ? 'en-US' : IDIOMA === 'es' ? 'es-CO' : 'pt-BR';
 const t = k => TRADUZ && EN.exato[k] !== undefined ? EN.exato[k] : k;
 const NAO_TRADUZIR_ATR = '#conteudo, #ed-previa, #impressao';
-const NAO_TRADUZIR = '#ajuda-corpo, .gs-grade, #conteudo, #ed-previa, #ct-corpo, #ct-ref, #p-titulo, #p-base-ref, #p-base-ref2, #menu-topicos, #impressao, #balao, .nota-linha, #sl-grade, .cartao h3, .hist-tit, .adm-cartao h3 > span:first-child, #ns-email, textarea, script, style';
+const NAO_TRADUZIR = '#ajuda-corpo, #mp-faixa, #mv-lista, .gs-grade, #conteudo, #ed-previa, #ct-corpo, #ct-ref, #p-titulo, #p-base-ref, #p-base-ref2, #menu-topicos, #impressao, #balao, .nota-linha, #sl-grade, .cartao h3, .hist-tit, .adm-cartao h3 > span:first-child, #ns-email, textarea, script, style';
 function traduzir(txt){
   if (!TRADUZ || !txt) return txt;
   const k = txt.trim(); if (!k) return txt;
@@ -1066,6 +1100,9 @@ function statusSinc(tipo, txt){
   const s = $('#sinc'); s.className = 'sinc ' + (tipo || ''); s.querySelector('span').textContent = txt;
 }
 const limpar = o => { const c = { ...o, user_id: USUARIO.id }; delete c._pendente; return c; };
+// v2.21: o PostgREST recusa um lote com campos diferentes; para o administrador, todo sermão leva "mapa" (null se não tiver);
+// para os outros pastores, o campo nem vai (nada muda para eles)
+function limparParaNuvem(loja, o){ const c = limpar(o); if (loja === 'sermoes'){ if (typeof MAPA_ON === 'function' && MAPA_ON()) c.mapa = c.mapa ?? null; else delete c.mapa; } return c; }
 
 const TABELAS = [
   { loja: 'sermoes',   chave: 'id' },
@@ -1078,7 +1115,7 @@ async function sincTabela({ loja, chave }){
   // 1) envia o que foi alterado sem internet
   const pend = (await dbTodos(loja)).filter(x => x._pendente);
   if (pend.length){
-    const r = await fetch(`${SB_URL}/rest/v1/${loja}?on_conflict=${chave}`, { method: 'POST', headers: { ...h, Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(pend.map(limpar)) });
+    const r = await fetch(`${SB_URL}/rest/v1/${loja}?on_conflict=${chave}`, { method: 'POST', headers: { ...h, Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(pend.map(x => limparParaNuvem(loja, x))) });
     if (!r.ok) throw new Error(loja + ' ' + r.status + ' ' + await r.text());
     await dbGravar(loja, pend.map(x => ({ ...x, _pendente: false })));
   }
@@ -1106,6 +1143,7 @@ async function sincronizar(){
       if (m.includes('SEM_REDE') || /Failed to fetch|Load failed|NetworkError/i.test(m)) break;
       if (m.includes('SEM_SESSAO')){ sincronizando = false; statusSinc('pend', 'Entre de novo na conta'); verificarConta(); return; }
       if (m.includes('PGRST106')){ aviso('O schema "pregador" ainda não está liberado no Supabase (Exposed schemas).', 6000); break; }
+      if (m.includes('PGRST204') && m.includes('mapa')){ aviso('Falta rodar no Supabase o SQL do mapa mental (schema-v2.21.sql). O mapa fica guardado neste aparelho até lá.', 8000); break; }
       if (m.includes('PGRST204') && m.includes('tinta')){ aviso('Falta rodar no Supabase o SQL da caneta (coluna “tinta”). As marcações ficam guardadas neste aparelho até lá.', 8000); break; }
       if (m.startsWith('mensagem') || m.includes('baixar mensagem')){ if (/PGRST205|42P01/.test(m)) aviso('Falta rodar no Supabase o SQL da A Mensagem (schema-v2.19.sql). Os textos ficam guardados neste aparelho até lá.', 8000); continue; }
       if (m.includes('PGRST205') || m.includes('42P01')){ aviso('Falta rodar o schema.sql no Supabase.', 6000); break; }
@@ -1305,7 +1343,7 @@ async function abrirEditor(id){
   $('#ed-culto').value = edAtual.culto || '';
   $('#ed-arquivo').value = '';
   mostrarPrevia(id ? 'Sermão já carregado. Escolha outro arquivo só se quiser substituí-lo.' : '');
-  edSlides = null; mostrarSlidesEditor();
+  edSlides = null; mostrarSlidesEditor(); mpEditorAbrir();
   setTimeout(verificarFaltantes, 0);
   $('#ed-textos').innerHTML = '';
   (edAtual.textos.length ? edAtual.textos : [{ ref: '', texto: '' }]).forEach((t, i) => addLinhaTexto(t, i === (edAtual.base_idx || 0)));
@@ -1473,7 +1511,7 @@ $('#ed-salvar').addEventListener('click', async () => {
   const titulo = $('#ed-titulo').value.trim();
   if (!titulo) return aviso('Dê um título ao sermão.');
   if ($('#ed-previa').isContentEditable) sairCorrecaoEditor(true);
-  if (!edHtml) return aviso('Escolha o arquivo do sermão em Word.');
+  if (!edHtml && !(MAPA_ON() && mpEdAtual())) return aviso('Escolha o arquivo do sermão em Word.');
   const linhas = $$('#ed-textos .texto-linha');
   const textos = []; let base = 0; const paraBiblioteca = [];
   for (const l of linhas){
@@ -1520,7 +1558,9 @@ $('#ed-salvar').addEventListener('click', async () => {
       s.slides = recs.map(r => ({ n: r.n, path: r.path })); s.slides_v = v;
     } else { s.slides = []; s.slides_v = null; }
   }
+  if (MAPA_ON() && edMapa !== undefined) s.mapa = edMapa;
   await dbGravar('sermoes', s);
+  if (edMapaEntrega){ edMapaEntrega = false; PVMapa.apagarEntrega().catch(() => {}); }
   if (paraBiblioteca.length) await dbGravar('textos', paraBiblioteca);
   aviso('Sermão salvo');
   irPara('inicio'); desenharLista(); sincronizar();
@@ -1978,6 +2018,165 @@ function gsBotao(){
 }
 $('#ed-sl-gerar').addEventListener('click', gsAbrir);
 
+/* ===================== v2.21 · MAPA MENTAL DA VIDEIRA — etapa 2: anexar ao sermão e pregar com ele no iPad =====================
+   O mapa é desenhado pela própria Videira (0.5.0 ou mais nova), num iframe: a ponte é o mapa-videira.js (window.PVMapa).
+   O botão "Enviar ao Pregador Visual" da Videira procura o texto videira-entregas neste arquivo antes de enviar: não apagar.
+   Por enquanto, só o administrador vê qualquer parte disto. O telão (projetor) vem na etapa 3. */
+const MAPA_ON = () => !!(USUARIO && USUARIO.admin && window.PVMapa);
+const mpContar = n => 1 + ((n && n.k) || []).reduce((s, f) => s + mpContar(f), 0);
+const mpTamanho = m => new Blob([JSON.stringify(m)]).size;
+function mpAcertarIds(dados){
+  let i = 0; const cada = n => { if (!n.id) n.id = 'pv' + Date.now().toString(36) + (i++); n.k = Array.isArray(n.k) ? n.k : []; n.k.forEach(cada); };
+  cada(dados.raiz); return dados;
+}
+function mpNovo(titulo, dados, mapa_id){ return { v: 1, mapa_id: mapa_id || null, titulo: titulo || (dados.raiz && dados.raiz.t) || 'Mapa', dados: mpAcertarIds(dados), em: agora() }; }
+
+/* ---------- editor do sermão ---------- */
+let edMapa;               // undefined = sem mudança · null = remover · { v, mapa_id, titulo, dados, em } = novo
+let edMapaEntrega = false; // veio do botão da Videira: a entrega só é apagada depois de salvar
+const mpEdAtual = () => edMapa === undefined ? ((edAtual && edAtual.mapa) || null) : edMapa;
+function mpEditorAbrir(){ edMapa = undefined; edMapaEntrega = false; $('#ed-mapa-sec').classList.toggle('oculto', !MAPA_ON()); mpEditorPintar(); }
+function mpEditorPintar(){
+  if (!MAPA_ON()) return;
+  const m = mpEdAtual(), info = $('#ed-mapa-info'), z = $('#ed-mapa-soltar');
+  $('#ed-mapa-remover').classList.toggle('oculto', !m);
+  z.classList.toggle('cheio', !!m);
+  z.innerHTML = m ? `<strong>✓ ${esc(m.titulo || 'Mapa')}</strong><br><span class="dica">Toque para trocar por outro arquivo .videira</span>`
+    : '<strong>Toque aqui para escolher o arquivo .videira</strong><br><span class="dica">Na Videira: Baixar › Cópia do mapa. No Mac, também dá para usar “Enviar ao Pregador Visual”.</span>';
+  if (!m){ info.innerHTML = edMapa === null && edAtual && edAtual.mapa ? 'O mapa será tirado do sermão ao salvar.' : ''; return; }
+  const kb = mpTamanho(m) / 1024, tam = kb < 1024 ? Math.max(1, Math.round(kb)) + ' KB' : (kb / 1024).toFixed(1) + ' MB';
+  info.innerHTML = `${mpContar(m.dados.raiz)} tópicos · ${tam}` +
+    (kb > 1024 ? ' · <b style="color:var(--t-amarelo)">mapa grande: pesa na sincronização e no envio ao telão</b>' : '') +
+    (m.dados.ia ? '<br><b style="color:var(--t-amarelo)">⚠ Mapa com conteúdo gerado por IA. Confira antes de pregar.</b>' : '') +
+    (edMapa ? '<br>Toque em <b>Salvar</b> para guardar.' : '');
+}
+$('#ed-mapa-soltar').addEventListener('click', () => $('#ed-mapa-arq').click());
+$('#ed-mapa-arq').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const r = PVMapa.lerArquivo(await f.text());
+    edMapa = mpNovo(r.titulo, r.dados); edMapaEntrega = false;
+    if (!$('#ed-titulo').value.trim()) $('#ed-titulo').value = r.titulo;
+    mpEditorPintar();
+  } catch (x){ aviso(/Videira/.test(x && x.message) ? x.message : 'Não consegui ler este arquivo. Ele precisa ser a cópia .videira do mapa.', 6000); }
+});
+$('#ed-mapa-remover').addEventListener('click', () => { if (confirm('Tirar o mapa mental deste sermão?')){ edMapa = null; edMapaEntrega = false; mpEditorPintar(); } });
+
+/* ---------- receber o mapa enviado pela Videira (?receber=videira) ---------- */
+async function receberDaVideira(pediu){
+  if (!MAPA_ON()) return false;
+  let e = null; try { e = await PVMapa.pegarEntrega(); } catch { return false; }
+  if (!e || !e.dados || !e.dados.raiz || (!pediu && Date.now() - (e.criado || 0) > 3 * 864e5)) return false;
+  const titulo = e.titulo || e.dados.raiz.t || 'Mapa';
+  const lista = (await dbTodos('sermoes')).filter(s => !s.excluido).sort((a, b) => String(b.data_pregacao || b.atualizado_em || '').localeCompare(String(a.data_pregacao || a.atualizado_em || '')));
+  abrirModal(`<h2>Mapa recebido da Videira</h2>
+    <p><b>${esc(titulo)}</b> · ${mpContar(e.dados.raiz)} tópicos${e.dados.ia ? '<br><span style="color:var(--t-amarelo)">⚠ Mapa com conteúdo gerado por IA. Confira antes de pregar.</span>' : ''}</p>
+    <p class="dica" style="margin-top:14px">Juntar a um sermão que já existe:</p>
+    <input id="mv-busca" placeholder="Procurar pelo título" style="width:100%;margin:6px 0 8px">
+    <div id="mv-lista" class="mv-lista"></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button class="btn prim" id="mv-novo">Fazer um sermão novo com este mapa</button><span style="flex:1"></span><button class="btn" id="mv-depois">Agora não</button></div>`);
+  const pintar = () => {
+    const t = chaveRef($('#mv-busca').value || '').replace(/\./g, '');
+    const it = lista.filter(s => !t || chaveRef(s.titulo || '').replace(/\./g, '').includes(t)).slice(0, 40);
+    $('#mv-lista').innerHTML = it.length ? it.map(s => `<button class="mv-item" data-id="${s.id}"><b>${esc(s.titulo || '(sem título)')}</b><span>${fmtData(s.data_pregacao)}${s.culto ? ' · ' + esc(s.culto) : ''}${s.mapa ? ' · já tem mapa (será trocado)' : ''}</span></button>`).join('') : '<p class="dica">Nenhum sermão com esse título.</p>';
+  };
+  pintar(); $('#mv-busca').addEventListener('input', pintar);
+  const usar = async id => {
+    fecharModal(); await abrirEditor(id || null);
+    if (!id) $('#ed-titulo').value = titulo;
+    edMapa = mpNovo(titulo, e.dados, e.mapa_id); edMapaEntrega = true; mpEditorPintar();
+    $('#ed-mapa-sec').scrollIntoView({ block: 'center' });
+    aviso(id ? 'Mapa junto ao sermão. Confira e toque em Salvar.' : 'Sermão novo com o mapa. Escolha o Word se quiser, ou salve só com o mapa.', 6000);
+  };
+  $('#mv-lista').addEventListener('click', ev => { const b = ev.target.closest('[data-id]'); if (b) usar(b.dataset.id); });
+  $('#mv-novo').onclick = () => usar(null);
+  $('#mv-depois').onclick = fecharModal;
+  return true;
+}
+
+/* ---------- preparar o visor para funcionar sem internet (abre a Videira escondida uma vez) ---------- */
+function mpPreaquecer(){
+  if (!MAPA_ON() || !navigator.onLine || $('#mp-aquece')) return;
+  const f = document.createElement('iframe'); f.id = 'mp-aquece'; f.src = '../videira/index.html?visor=1'; f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1;
+  f.style.cssText = 'position:fixed;width:2px;height:2px;left:-20px;top:-20px;opacity:0;border:0;pointer-events:none';
+  document.body.appendChild(f); setTimeout(() => f.remove(), 25000);
+}
+
+/* ---------- púlpito: Só texto · Texto e mapa · Só mapa ---------- */
+let mp = null, mpModo = 'ambos', mpInfo = null, mpCaneta = false, mpTRiscos = null;
+const mpTemMapa = () => MAPA_ON() && pAtual && pAtual.mapa && pAtual.mapa.dados && pAtual.mapa.dados.raiz;
+const mpControla = () => !!mp && mpModo !== 'texto';          // o passador mexe no mapa (decisão do Bispo, 21/12/2026)
+const mpClaro = () => document.documentElement.getAttribute('data-theme') === 'light';
+const mpLayout = () => mpModo === 'ambos' ? 'lista' : ((pAtual && pAtual.mapa && pAtual.mapa.dados.lay) || 'dois');
+function mpAbrir(){
+  mpFechar();
+  const tem = mpTemMapa();
+  $('#mp-seg').classList.toggle('oculto', !tem);
+  if (!tem) return;
+  mpModo = (pAtual.conteudo_html || '').trim() ? 'ambos' : 'mapa';
+  const guardado = lerLS(K('mapaEst'), {})[pAtual.id] || null;
+  const dados = JSON.parse(JSON.stringify(pAtual.mapa.dados));
+  $('#pulpito').classList.add('mp-on');
+  mp = PVMapa.criar($('#mp-painel'), {
+    dados, papel: 'pulpito', estado: guardado, claro: mpClaro(), lacunas: false, ordem: 'fundo', layout: mpLayout(),
+    aoEstado(m){ mpInfo = m; const t = lerLS(K('mapaEst'), {}); t[pAtual.id] = m.estado; gravarLS(K('mapaEst'), t); mpFaixa(); },
+    aoRiscos(r){
+      if (!pAtual || !pAtual.mapa) return;
+      pAtual = { ...pAtual, mapa: { ...pAtual.mapa, dados: { ...pAtual.mapa.dados, riscos: r } }, atualizado_em: agora(), _pendente: true };
+      clearTimeout(mpTRiscos); mpTRiscos = setTimeout(() => dbGravar('sermoes', pAtual).then(() => sincronizar()).catch(console.error), 1500);
+    },
+    aoTecla: (key, code) => document.dispatchEvent(new KeyboardEvent('keydown', { key, code, bubbles: true })),
+    aoErro(t){ $('#mp-painel').insertAdjacentHTML('beforeend', `<div class="mp-erro">${esc(t)}</div>`); }
+  });
+  mpPintarModo();
+}
+function mpFechar(){
+  if (mpTRiscos){ clearTimeout(mpTRiscos); mpTRiscos = null; if (pAtual && pAtual._pendente) dbGravar('sermoes', pAtual).then(() => sincronizar()).catch(console.error); }
+  if (mp){ try { mp.destruir(); } catch {} mp = null; }
+  mpInfo = null; mpCaneta = false;
+  $('#mp-painel').innerHTML = ''; $('#mp-faixa').innerHTML = '';
+  $('#pulpito').classList.remove('mp-on', 'mp-texto', 'mp-ambos', 'mp-mapa');
+}
+function mpTopo(){
+  const p = $('#pulpito'), b = [...p.querySelectorAll(':scope > header, :scope > .p-sub, :scope > .barra-marca')].filter(e => e.offsetParent || e.getClientRects().length)
+    .reduce((m, e) => Math.max(m, e.getBoundingClientRect().bottom), 0);
+  p.style.setProperty('--mp-topo', Math.round(b - p.getBoundingClientRect().top) + 'px');
+}
+function mpPintarModo(){
+  const p = $('#pulpito');
+  p.classList.remove('mp-texto', 'mp-ambos', 'mp-mapa'); p.classList.add('mp-' + mpModo);
+  $$('#mp-seg button').forEach(b => b.classList.toggle('on', b.dataset.v === mpModo));
+  if (mpModo === 'ambos') p.classList.remove('sl-fixo');
+  if (mpModo === 'texto' && mpCaneta){ mp.caneta(null); mpCaneta = false; }
+  if (mp) mp.aparencia({ claro: mpClaro(), layout: mpLayout() });
+  requestAnimationFrame(mpTopo); mpFaixa();
+}
+function mpFaixa(){
+  const f = $('#mp-faixa'); if (!mp){ f.innerHTML = ''; return; }
+  const ag = mpInfo && mpInfo.agora, px = mpInfo && mpInfo.proximo;
+  const seguir = px ? (px.resposta ? 'a seguir: completar a lacuna' : 'a seguir: ' + esc(px.titulo)) : (mpInfo ? 'fim do mapa' : '');
+  f.innerHTML = `<span class="ag">${esc(ag ? ag.titulo : pAtual.mapa.titulo)}</span>
+    <span class="nt">${ag && ag.nota ? `<i>${esc(ag.nota)}</i>${seguir ? ' · ' : ''}` : ''}${seguir}</span>
+    ${mpModo !== 'texto' ? `<button class="btn" data-mp="tudo" title="Ver tudo o que está aberto">⤢</button>
+      <button class="btn${mpCaneta ? ' on' : ''}" data-mp="caneta" title="Caneta no mapa">✎</button>
+      ${mpCaneta ? '<button class="btn" data-mp="borrar" title="Apagar o último risco">↶</button>' : ''}
+      <button class="btn" data-mp="tema" title="Fechar tudo e voltar ao tema">⌂</button>` : ''}
+    <button class="btn" data-mp="volta" title="Fechar o último aberto">−1</button><button class="btn prim" data-mp="abre">Abrir próximo</button>`;
+}
+$('#mp-faixa').addEventListener('click', e => {
+  const b = e.target.closest('[data-mp]'); if (!b || !mp) return;
+  const a = b.dataset.mp;
+  if (a === 'abre') mp.passo(1);
+  else if (a === 'volta') mp.passo(-1);
+  else if (a === 'tudo') mp.tudo();
+  else if (a === 'tema'){ if (confirm('Fechar todos os tópicos e voltar ao tema do mapa?')) mp.fechar(); }
+  else if (a === 'caneta'){ mpCaneta = !mpCaneta; mp.caneta(mpCaneta ? '#E0463C' : null); mpFaixa(); }
+  else if (a === 'borrar') mp.borrar();
+});
+$('#mp-seg').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b || !mp) return; mpModo = b.dataset.v; mpPintarModo(); });
+$$('[data-tema]').forEach(b => b.addEventListener('click', () => { if (mp) setTimeout(() => mp.aparencia({ claro: mpClaro() }), 0); }));
+addEventListener('resize', () => { if (mp) requestAnimationFrame(mpTopo); });
+
 /* ===================== SLIDES (envio para a nuvem) ===================== */
 let _sb = null, enviandoSlides = false;
 function sb(){
@@ -2086,7 +2285,10 @@ function mostrarAguardando(){
 async function entrarNoApp(){
   irPara('inicio'); mostrarCodigo(); mostrarBotaoAdmin();
   await desenharLista(); sincronizar(); contarPendentes();
-  receberDoCanivete();
+  const qr = new URLSearchParams(location.search).get('receber');
+  if (qr === 'videira'){ history.replaceState(null, '', location.pathname); receberDaVideira(true); }
+  else if (!(await receberDoCanivete())) receberDaVideira(false);
+  mpPreaquecer();
 }
 
 /* ===================== v2.15 · RECEBER DO CANIVETE (Ateliê do Sermão) =====================
@@ -2108,10 +2310,10 @@ function caixaCanivete(modo, valor){
 }
 async function receberDoCanivete(){
   let pac = null;
-  try { pac = await caixaCanivete('pegar'); } catch { return; }
+  try { pac = await caixaCanivete('pegar'); } catch { return false; }
   const pediu = new URLSearchParams(location.search).has('receber');
   if (pediu) history.replaceState(null, '', location.pathname);
-  if (!pac || (!pediu && Date.now() - (pac.criado || 0) > 3 * 864e5)) return;
+  if (!pac || (!pediu && Date.now() - (pac.criado || 0) > 3 * 864e5)) return false;
   try {
     await abrirEditor(null);
     $('#ed-titulo').value = pac.titulo || '';
@@ -2123,6 +2325,7 @@ async function receberDoCanivete(){
     await caixaCanivete('apagar');
     aviso('Sermão recebido do Ateliê do Sermão. Confira e toque em Salvar.', 6000);
   } catch (e) { console.error(e); aviso('Não consegui abrir o sermão enviado pelo Canivete.'); }
+  return true;
 }
 
 // confere na nuvem se a conta continua valendo (e se foi aprovada/bloqueada)
@@ -2389,7 +2592,7 @@ async function removerSermao(s){
   const antigos = (s.slides || []).map(x => x.path);
   if (antigos.length) gravarLS(K('apagarSlides'), [...lerLS(K('apagarSlides'), []), ...antigos]);
   await dbApagarSlides(s.id);
-  await dbGravar('sermoes', { ...s, excluido: true, slides: [], slides_v: null, atualizado_em: agora(), _pendente: true });
+  await dbGravar('sermoes', { ...s, excluido: true, slides: [], slides_v: null, mapa: null, atualizado_em: agora(), _pendente: true });
 }
 async function arquivarSermao(id){
   const s = await dbPegar('sermoes', id); if (!s) return;
@@ -3057,8 +3260,9 @@ async function abrirPulpito(id){
   atualizarTopico();
   segurarTela();
   prepararSlides();
+  mpAbrir();
 }
-$('#p-voltar').addEventListener('click', () => { modoMarcar(false); $('#pulpito').classList.remove('sl-fixo'); abrirSlides(false); $('#menu-topicos').classList.add('oculto'); irPara('inicio'); desenharLista(); });
+$('#p-voltar').addEventListener('click', () => { mpFechar(); modoMarcar(false); $('#pulpito').classList.remove('sl-fixo'); abrirSlides(false); $('#menu-topicos').classList.add('oculto'); irPara('inicio'); desenharLista(); });
 
 // liga as referências citadas no sermão aos textos cadastrados (reconhece formas diferentes de escrever)
 function ligarReferencias(){
@@ -3983,8 +4187,8 @@ document.addEventListener('keydown', e => {
     e.preventDefault();
     if (Date.now() - ultimoCron > 600){ ultimoCron = Date.now(); alternarCron(); }   // evita duplo disparo
   }
-  else if (['PageDown', 'ArrowRight', 'ArrowDown'].includes(k)){ e.preventDefault(); topicoSeguinte(); }
-  else if (['PageUp', 'ArrowLeft', 'ArrowUp'].includes(k)){ e.preventDefault(); topicoAnterior(); }
+  else if (['PageDown', 'ArrowRight', 'ArrowDown'].includes(k)){ e.preventDefault(); if (mpControla()) mp.passo(1); else topicoSeguinte(); }
+  else if (['PageUp', 'ArrowLeft', 'ArrowUp'].includes(k)){ e.preventDefault(); if (mpControla()) mp.passo(-1); else topicoAnterior(); }
 });
 
 /* ===================== MANTER A TELA ACESA ===================== */
@@ -4026,7 +4230,7 @@ async function atualizarApp(){
   if (!navigator.onLine) return aviso('Sem internet: conecte o aparelho para atualizar.');
   aviso('Atualizando o app…', 6000);
   try {
-    if ('serviceWorker' in navigator){ const regs = await navigator.serviceWorker.getRegistrations(); await Promise.all(regs.map(r => r.unregister())); }
+    if ('serviceWorker' in navigator){ const regs = await navigator.serviceWorker.getRegistrations(); await Promise.all(regs.filter(r => r.scope.includes('/pregador-visual/')).map(r => r.unregister())); }
     if (window.caches){ const ks = await caches.keys(); await Promise.all(ks.filter(k => k.startsWith('pvisual-')).map(k => caches.delete(k))); }
   } catch {}
   location.replace(location.pathname + '?atualizado=' + Date.now());
