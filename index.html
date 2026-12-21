@@ -390,6 +390,7 @@ li > .nota-linha{margin:.3em 0}
 #mp-faixa .nt i{font-style:normal;color:var(--txt)}
 #mp-faixa .btn{min-height:44px;min-width:44px;justify-content:center}
 #mp-faixa .btn.on{border-color:#E0463C;color:#E0463C}
+#pulpito.mp-on.sl-fixo #sl-painel{bottom:calc(62px + env(safe-area-inset-bottom))!important}
 #ed-mapa-soltar.sobre{border-color:var(--ouro);background:rgba(201,162,39,.08)}
 .mp-tel{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--txt2);white-space:nowrap;max-width:22%;overflow:hidden;text-overflow:ellipsis}
 .mp-tel i{width:9px;height:9px;border-radius:50%;background:#888;flex:none}
@@ -926,7 +927,7 @@ li > .nota-linha{margin:.3em 0}
 /* ============================================================
    PREGADOR VISUAL — púlpito digital para vários pastores
    ============================================================ */
-const VERSAO = '2.22.0';
+const VERSAO = '2.22.1';
 
 // Banco de dados: tudo vem do config.js (já preenchido)
 const { SB_URL, SB_KEY, SCHEMA, BUCKET } = window.PV_CONFIG;
@@ -2162,7 +2163,7 @@ function mpPintarModo(){
   const p = $('#pulpito');
   p.classList.remove('mp-texto', 'mp-ambos', 'mp-mapa'); p.classList.add('mp-' + mpModo);
   $$('#mp-seg button').forEach(b => b.classList.toggle('on', b.dataset.v === mpModo));
-  if (mpModo === 'ambos') p.classList.remove('sl-fixo');
+  if (typeof aplicarFixo === 'function') aplicarFixo();   // v2.22.1: slides fixos só em "Só texto" (voltam sozinhos ao escolher Só texto)
   if (mpModo === 'texto' && mpCaneta){ mp.caneta(null); mpCaneta = false; }
   if (mp) mp.aparencia({ claro: mpClaro(), layout: mpLayout() });
   requestAnimationFrame(mpTopo); mpFaixa();
@@ -2230,6 +2231,7 @@ function mpStatus(){
   if (!navigator.onLine) txt = 'Sem internet · o telão fica como está';
   else if (!canalOk) txt = 'Conectando ao telão…';
   else if (!vivo) txt = 'Projetor não está aberto';
+  else if (quieto()){ tipo = 'meio'; txt = 'Telão com outro aparelho'; }
   else if (projEstado.mapa && !projetorMapa){ tipo = 'meio'; txt = 'Projetor desatualizado: atualize-o (↻ no canto da tela dele)'; }
   else { tipo = 'ok'; txt = projEstado.preta ? 'Telão: tela preta' : projEstado.mapa ? 'Telão: mapa' : projEstado.quadro ? 'Telão: quadro' : projEstado.atual ? 'Telão: slide ' + projEstado.atual : 'Telão: nada no ar'; }
   el.className = 'mp-tel ' + tipo; el.querySelector('span').textContent = txt;
@@ -3562,6 +3564,7 @@ let projEstado = { sermao_id: null, titulo: '', slides: [], atual: null, preta: 
 // v2.22: há o que mandar ao projetor? slides, quadro ou mapa mental
 const temProj = () => !!(slidesP.length || projEstado.quadro || projEstado.mapa || (typeof mpTemMapa === 'function' && mpTemMapa()));
 let canal = null, canalOk = false, ultimoVivo = 0, batida = null, faltamEnviar = 0, projetorMapa = false;
+let tOutro = 0;   // v2.22.1: hora do último toque feito em OUTRO aparelho; enquanto este não for tocado, não repete o seu estado ao projetor
 async function prepararSlides(){
   soltarUrls(urlsPulpito);
   const lista = (pAtual.slides || []);
@@ -3594,7 +3597,7 @@ function pintarSlides(){
   $('#sl-rot').textContent = projEstado.preta ? 'Tela preta' : projEstado.mapa ? 'Mapa no telão' : projEstado.quadro ? `Quadro ${projEstado.quadro}` : projEstado.atual ? `Slide ${projEstado.atual}/${slidesP.length}` : `Slides (${slidesP.length})`;
   const vivo = Date.now() - ultimoVivo < 12000;
   const tipo = !canalOk ? '' : vivo ? 'ok' : 'meio';
-  const txt = !navigator.onLine ? 'Sem internet no iPad · a projeção volta quando a conexão voltar' : !canalOk ? 'Conectando…' : vivo ? 'Projetor conectado' : 'Projetor não está aberto';
+  const txt = !navigator.onLine ? 'Sem internet no iPad · a projeção volta quando a conexão voltar' : !canalOk ? 'Conectando…' : quieto() ? 'O telão está com outro aparelho · toque num slide para trazê-lo para cá' : vivo ? 'Projetor conectado' : 'Projetor não está aberto';
   $('#sl-status').className = 'sl-status ' + tipo;
   $('#sl-status span').textContent = txt + (faltamEnviar ? ` · ${faltamEnviar} slide(s) sem enviar` : '');
   $('#sl-pt').className = 'pt ' + tipo;
@@ -3611,7 +3614,7 @@ function medirFixo(){
 }
 function aplicarFixo(){
   const p = $('#pulpito'), L = $('#leitura');
-  const ligar = slFixo && cabeFixo() && slidesP.length > 0 && p.classList.contains('ativa');
+  const ligar = slFixo && cabeFixo() && slidesP.length > 0 && p.classList.contains('ativa') && !(typeof mpControla === 'function' && mpControla());   // v2.22.1: com o mapa na tela, os slides não ficam fixos
   if (ligar === fixoAtivo()){ medirFixo(); return; }
   const prop = L.scrollHeight > L.clientHeight ? L.scrollTop / (L.scrollHeight - L.clientHeight) : 0;   // guarda o ponto da leitura
   p.classList.toggle('sl-fixo', ligar);
@@ -3626,7 +3629,9 @@ function aplicarFixo(){
     const atual = $('#sl-grade .sl-mini.atual'); if (atual && ligar) atual.scrollIntoView({ block: 'nearest' });
   });
 }
-function alternarFixo(){ slFixo = !fixoAtivo(); gravarLS('pv.slFixo', slFixo); aplicarFixo(); if (!slFixo) abrirSlides(true); aviso(slFixo ? 'Slides fixos ao lado do texto' : 'Slides soltos: abra pelo botão Slides'); }
+function alternarFixo(){ const quer = !fixoAtivo(); slFixo = quer; gravarLS('pv.slFixo', slFixo);
+  if (quer && typeof mpControla === 'function' && mpControla()){ mpModo = 'texto'; mpPintarModo(); }   // v2.22.1: fixar os slides leva o mapa para "Só texto"
+  slFixo = quer; gravarLS('pv.slFixo', slFixo); aplicarFixo(); if (!slFixo) abrirSlides(true); aviso(slFixo ? 'Slides fixos ao lado do texto' : 'Slides soltos: abra pelo botão Slides'); }
 $('#sl-fixar').addEventListener('click', e => { e.stopPropagation(); alternarFixo(); });
 addEventListener('resize', () => { if ($('#pulpito').classList.contains('ativa')) aplicarFixo(); });
 addEventListener('orientationchange', () => setTimeout(aplicarFixo, 350));
@@ -3659,16 +3664,20 @@ function conectarProjetor(){
   canal.on('broadcast', { event: 'vivo' }, ({ payload: v }) => { ultimoVivo = Date.now(); projetorMapa = !!(v && v.mapa); pintarSlides(); mpStatus(); })
        .on('broadcast', { event: 'estado' }, ({ payload: e }) => {
          if (!e || (e.t || 0) <= (projEstado.t || 0)) return;
-         if (e.sermao_id === projEstado.sermao_id){ projEstado.atual = e.atual; projEstado.preta = e.preta; projEstado.quadro = e.quadro || null; projEstado.mapa = e.mapa || null; mpDeOutroAparelho(e.mapa); }
-         projEstado.t = e.t; pintarSlides(); mpStatus();
+         tOutro = Math.max(tOutro, e.t || 0);
+         // mesmo sermão: acompanha; sermão diferente: NÃO copia a hora do toque (antes copiava, e este aparelho
+         // voltava a mandar o slide do outro sermão com a mesma hora: o telão alternava entre os dois)
+         if (e.sermao_id === projEstado.sermao_id){ projEstado.atual = e.atual; projEstado.preta = e.preta; projEstado.quadro = e.quadro || null; projEstado.mapa = e.mapa || null; mpDeOutroAparelho(e.mapa); projEstado.t = e.t; }
+         pintarSlides(); mpStatus();
        })
        .on('broadcast', { event: 'pedido' }, () => { if ($('#pulpito').classList.contains('ativa') && temProj()) enviarEstado(); })
        .on('broadcast', { event: 'pedido-mapa' }, ({ payload: p }) => mpResponderProjetor(p))
        .on('broadcast', { event: 'pedido-tinta' }, ({ payload: p }) => { if (window.pvTinta) window.pvTinta.responder(p); })
        .subscribe(st => { canalOk = st === 'SUBSCRIBED'; pintarSlides(); mpStatus(); if (canalOk && temProj()) enviarEstado(); });
 }
+const quieto = () => (projEstado.t || 0) < tOutro;   // outro aparelho tocou depois deste
 function enviarEstado(){
-  if (!canal || !canalOk) return;
+  if (!canal || !canalOk || quieto()) return;
   // v2.11: junto vai a "versão" das marcações do slide no ar; o projetor pede os traços quando ela muda
   const chT = projEstado.quadro ? 'q' + projEstado.quadro : projEstado.atual;
   const tv = window.pvTinta && chT ? window.pvTinta.v(chT) : undefined;

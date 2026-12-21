@@ -15,7 +15,8 @@ Púlpito digital para o iPad: sermão, hora, cronômetro e textos bíblicos numa
 - No púlpito há três telas: **Só texto**, **Texto e mapa** (a tela inicial) e **Só mapa**. Nas duas com mapa, o passador abre e fecha os tópicos do mapa.
 - O mapa é desenhado pela própria Videira (0.5.0 ou mais nova), dentro do Pregador; a ponte é o arquivo `mapa-videira.js`.
 - Banco: coluna `mapa` em `pregador.sermoes` (arquivo `schema-v2.21.sql`).
-- Telão (v2.22): abrir um tópico põe o mapa no telão; tocar num slide volta aos slides; na faixa de baixo, **Mapa | Slides** alterna e **◼** é a tela preta. O mapa vai ao projetor uma vez, sem as anotações do pregador; depois só o que está aberto. O projetor precisa estar na v2.22 (botão ↻ no canto dele).
+- Telão (v2.22): abrir um tópico põe o mapa no telão; tocar num slide volta aos slides; na faixa de baixo, **Mapa | Slides** alterna e **◼** é a tela preta. O mapa vai ao projetor uma vez, sem as anotações do pregador; depois só o que está aberto. O projetor precisa estar na v2.22.1 ou mais nova (botão ↻ no canto dele).
+- Slides fixos ao lado do texto aparecem só na tela **Só texto** (v2.22.1). Com dois aparelhos abertos, o telão obedece ao último que foi tocado; o outro fica quieto até ser tocado.
 
 ## Observações
 

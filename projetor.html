@@ -134,7 +134,7 @@ body.com-aviso #aviso-on{display:inline}
 </div>
 
 <script>
-const VERSAO = '2.22.0';
+const VERSAO = '2.22.1';
 const { SB_URL, SB_KEY } = window.PV_CONFIG;
 const $ = s => document.querySelector(s);
 document.querySelectorAll('[data-versao]').forEach(e => e.textContent = 'v' + VERSAO);
@@ -284,7 +284,7 @@ $('#painel-aviso').addEventListener('dblclick', e => e.stopPropagation());   // 
 /* conexão com o iPad */
 function estado(tipo, txt){ ['#estado', '#estado2'].forEach(s => { $(s).className = 'estado ' + tipo; $(s + ' span').textContent = txt.split(' · ').map((p, i) => i ? p : T(p)).join(' · ').replace(/^iPad desconectado · o último slide continua na tela$/, T('iPad desconectado · o último slide continua na tela')); }); }
 const sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
-let ultimoEstado = 0, ultimoToque = 0, canal = null, vigia = null;
+let ultimoEstado = 0, ultimoToque = 0, ultimoSermao = null, canal = null, vigia = null;
 
 /* código do projetor: vem do endereço (?codigo=XXXXXX) ou fica guardado neste computador */
 const VALIDO = /^[A-HJ-NP-Z2-9]{6}$/;
@@ -330,7 +330,8 @@ function conectar(codigo){
     preCarregar(e.slides || []);
     // vários aparelhos podem estar abertos: só vale o último toque de verdade
     if ((e.t || 0) < ultimoToque) return;
-    ultimoToque = e.t || 0;
+    if ((e.t || 0) === ultimoToque && e.sermao_id !== ultimoSermao) return;   // v2.22.1: mesmo toque vindo de outro sermão = aparelho antigo repetindo; ignora
+    ultimoToque = e.t || 0; ultimoSermao = e.sermao_id;
     const noMapa = !e.preta && e.mapa ? e.mapa : null;            // v2.22: mapa mental no lugar do slide
     const quadro = !noMapa && !e.preta && e.quadro ? e.quadro : null;        // v2.12: quadro em marfim no lugar do slide
     const url = (!noMapa && !quadro && !e.preta && e.atual && e.slides) ? e.slides[e.atual - 1] : null;
