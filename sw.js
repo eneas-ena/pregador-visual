@@ -1,5 +1,5 @@
 // Pregador Visual — service worker (funciona sem internet)
-const VERSAO = '2.23.0';
+const VERSAO = '2.24.0';
 // nome diferente do Pregador pessoal ("pregador-…"), para um nunca apagar o cache do outro
 const CACHE = 'pvisual-' + VERSAO;
 const ARQUIVOS = [

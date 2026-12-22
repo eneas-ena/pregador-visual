@@ -943,7 +943,7 @@ li > .nota-linha{margin:.3em 0}
 /* ============================================================
    PREGADOR VISUAL — púlpito digital para vários pastores
    ============================================================ */
-const VERSAO = '2.23.0';
+const VERSAO = '2.24.0';
 
 // Banco de dados: tudo vem do config.js (já preenchido)
 const { SB_URL, SB_KEY, SCHEMA, BUCKET } = window.PV_CONFIG;
@@ -1575,7 +1575,7 @@ $('#ed-salvar').addEventListener('click', async () => {
     await dbApagarSlides(s.id);
     if (edSlides.length){
       const v = Date.now();
-      const recs = edSlides.map((sl, i) => ({ chave: `${s.id}/${i + 1}`, sermao_id: s.id, n: i + 1, full: sl.full, thumb: sl.thumb, path: `${USUARIO.id}/${s.id}/${v}-${i + 1}.jpg`, enviado: false }));
+      const recs = edSlides.map((sl, i) => ({ chave: `${s.id}/${i + 1}`, sermao_id: s.id, n: i + 1, full: sl.full, thumb: sl.thumb, mv: MINI_V, path: `${USUARIO.id}/${s.id}/${v}-${i + 1}.jpg`, enviado: false }));
       await dbGravar('slides', recs);
       s.slides = recs.map(r => ({ n: r.n, path: r.path })); s.slides_v = v;
     } else { s.slides = []; s.slides_v = null; }
@@ -1684,10 +1684,8 @@ async function lerPdfSlides(arq){
       const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height);
       await pg.render({ canvasContext: cx, viewport: vp }).promise;
       const full = await paraBlob(cv, 0.86);
-      const tw = 360, th = Math.round(cv.height * tw / cv.width);
-      const cm = document.createElement('canvas'); cm.width = tw; cm.height = th; cm.getContext('2d').drawImage(cv, 0, 0, tw, th);
-      const thumb = await paraBlob(cm, 0.72);
-      cv.width = cv.height = 0; cm.width = cm.height = 0; pg.cleanup();
+      const thumb = await miniDe(cv, cv.width, cv.height);
+      cv.width = cv.height = 0; pg.cleanup();
       novos.push({ full, thumb });
     }
     doc.destroy();
@@ -2021,10 +2019,8 @@ async function gsUsar(){
       b.textContent = `Desenhando ${i + 1} de ${gsSlides.length}…`;
       const cv = gsDesenhar(gsSlides[i]);
       const full = await paraBlob(cv, 0.9);
-      const tw = 360, th = Math.round(cv.height * tw / cv.width);
-      const cm = document.createElement('canvas'); cm.width = tw; cm.height = th; cm.getContext('2d').drawImage(cv, 0, 0, tw, th);
-      const thumb = await paraBlob(cm, 0.72);
-      cv.width = cv.height = 0; cm.width = cm.height = 0;
+      const thumb = await miniDe(cv, cv.width, cv.height);
+      cv.width = cv.height = 0;
       novos.push({ full, thumb });
     }
     edSlides = novos; gsFechar(); await mostrarSlidesEditor();
@@ -2355,7 +2351,7 @@ async function baixarSlides(){
       try {
         const r = await fetch(urlSlide(x.path)); if (!r.ok) continue;
         const full = await r.blob();
-        await dbGravar('slides', { chave: `${s.id}/${x.n}`, sermao_id: s.id, n: x.n, full, thumb: await miniatura(full), path: x.path, enviado: true });
+        await dbGravar('slides', { chave: `${s.id}/${x.n}`, sermao_id: s.id, n: x.n, full, thumb: await miniatura(full), mv: MINI_V, path: x.path, enviado: true });
         mudou = true;
       } catch (e){ console.error(e); if (!navigator.onLine) break; }
     }
@@ -2757,13 +2753,35 @@ async function fazerBackup(comSlides){
   if (ok){ gravarLS(K('ultimoBackup'), agora()); aviso(`Backup pronto: ${itens.length} sermão(ões)`, 4000); }
 }
 
+/* v2.24: a miniatura é a imagem que o pastor lê no iPad (texto bíblico projetado). Era 360 px e ficava borrada;
+   agora tem 1280 px (nítida mesmo com o painel largo na tela Retina). Fica só no aparelho: não vai para a nuvem. */
+const MINI_W = 1280, MINI_Q = 0.82, MINI_V = 2;
+async function miniDe(fonte, w, h){
+  const tw = Math.min(MINI_W, w), th = Math.round(h * tw / w);
+  const c = document.createElement('canvas'); c.width = tw; c.height = th;
+  const x = c.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(fonte, 0, 0, tw, th);
+  const t = await paraBlob(c, MINI_Q); c.width = c.height = 0; return t;
+}
 const miniatura = async blob => {
   const img = await createImageBitmap(blob);
-  const tw = 360, th = Math.round(img.height * tw / img.width);
-  const c = document.createElement('canvas'); c.width = tw; c.height = th; c.getContext('2d').drawImage(img, 0, 0, tw, th);
-  img.close && img.close();
-  const t = await paraBlob(c, 0.72); c.width = c.height = 0; return t;
+  const t = await miniDe(img, img.width, img.height);
+  img.close && img.close(); return t;
 };
+// sermões antigos: refaz as miniaturas pequenas a partir da imagem grande, aos poucos, sem travar o púlpito
+async function melhorarMinis(sermaoId){
+  let recs; try { recs = await dbSlidesDe(sermaoId); } catch { return; }
+  for (const r of recs){
+    if (!r.full || (r.mv || 1) >= MINI_V) continue;
+    if (!pAtual || pAtual.id !== sermaoId) return;          // saiu do sermão: para
+    try {
+      const thumb = await miniatura(r.full);
+      await dbGravar('slides', { ...r, thumb, mv: MINI_V });
+      const img = document.querySelector(`#sl-grade .sl-mini[data-n="${r.n}"] img`);
+      if (img){ const u = URL.createObjectURL(thumb); urlsPulpito.push(u); img.src = u; }
+    } catch (e){ console.warn('miniatura', e); }
+    await new Promise(ok => setTimeout(ok, 60));
+  }
+}
 async function lerArquivoRestauracao(arq){
   let dados;
   try { dados = JSON.parse(await arq.text()); } catch { return aviso('Este arquivo não é um backup do Pregador Visual.', 5000); }
@@ -2812,7 +2830,7 @@ async function restaurar(dados, modo){
       const v = Date.now() + i, recs = [];
       for (const x of sl){
         const full = await dataUrlParaBlob(x.jpg);
-        recs.push({ chave: `${id}/${x.n}`, sermao_id: id, n: x.n, full, thumb: await miniatura(full), path: `${USUARIO.id}/${id}/${v}-${x.n}.jpg`, enviado: false });
+        recs.push({ chave: `${id}/${x.n}`, sermao_id: id, n: x.n, full, thumb: await miniatura(full), mv: MINI_V, path: `${USUARIO.id}/${id}/${v}-${x.n}.jpg`, enviado: false });
       }
       await dbGravar('slides', recs);
       s.slides = recs.map(r => ({ n: r.n, path: r.path })); s.slides_v = v; slidesNovos += recs.length;
@@ -3625,6 +3643,7 @@ async function prepararSlides(){
   $('#sl-grade').innerHTML = slidesP.map(x => `<button class="sl-mini" data-n="${x.n}"><img src="${x.mini}" alt="" loading="lazy"><span>${x.n}</span></button>`).join('');
   conectarProjetor(); iniciarBatida(); pintarSlides(); rearmarAuto(); aplicarFixo();
   if (faltamEnviar) enviarSlides();
+  setTimeout(() => melhorarMinis(pAtual.id), 800);
 }
 function pintarSlides(){
   pintarMarcas(); pintarModo();

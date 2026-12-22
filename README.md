@@ -20,6 +20,8 @@ Púlpito digital para o iPad: sermão, hora, cronômetro e textos bíblicos numa
 
 - Larguras (v2.23): a divisa do mapa (em "Texto e mapa") e a dos slides fixos têm uma alça para arrastar; toque duplo na alça volta ao tamanho padrão. A largura fica guardada no aparelho.
 
+- Miniaturas dos slides (v2.24): 1280 px, nítidas para ler o texto bíblico no iPad. Os sermões antigos são refeitos sozinhos, aos poucos, ao abrir no púlpito. As miniaturas ficam só no aparelho.
+
 ## Observações
 
 - O arquivo em `.github/workflows/` é uma tarefa automática que mantém o banco de dados ativo; não apague.
