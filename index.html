@@ -379,8 +379,8 @@ li > .nota-linha{margin:.3em 0}
 #mp-painel,#mp-faixa{display:none}
 #pulpito.mp-on #mp-faixa{display:flex}
 #pulpito.mp-ambos #mp-painel,#pulpito.mp-mapa #mp-painel{display:block}
-#mp-painel{position:absolute;right:0;top:var(--mp-topo,118px);bottom:calc(62px + env(safe-area-inset-bottom));width:48%;border-left:1px solid var(--linha);background:var(--bg);overflow:hidden;z-index:5}
-#pulpito.mp-ambos #leitura{margin-right:48%}
+#mp-painel{position:absolute;right:0;top:var(--mp-topo,118px);bottom:calc(62px + env(safe-area-inset-bottom));width:var(--mpw,48%);border-left:1px solid var(--linha);background:var(--bg);overflow:hidden;z-index:5}
+#pulpito.mp-ambos #leitura{margin-right:var(--mpw,48%)}
 #pulpito.mp-mapa #leitura{display:none}
 #pulpito.mp-mapa #mp-painel{left:0;width:auto;border-left:0}
 #pulpito.mp-on #leitura{padding-bottom:70px}
@@ -400,7 +400,7 @@ li > .nota-linha{margin:.3em 0}
 .mv-lista{max-height:42vh;overflow:auto;display:flex;flex-direction:column;gap:6px}
 .mv-item{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid var(--linha);background:var(--card);color:var(--txt);cursor:pointer;font-size:15px}
 .mv-item span{font-size:13px;color:var(--txt2)}
-@media (max-width:820px){ .mp-tel span{display:none} #pulpito.mp-ambos #leitura{margin-right:0;margin-bottom:45vh} #pulpito.mp-ambos #mp-painel{left:0;width:auto;top:auto;height:42vh;border-left:0;border-top:1px solid var(--linha)} #mp-faixa .ag{display:none} }
+@media (max-width:820px){ #pulpito.mp-ambos #mp-divisa{display:none} .mp-tel span{display:none} #pulpito.mp-ambos #leitura{margin-right:0;margin-bottom:45vh} #pulpito.mp-ambos #mp-painel{left:0;width:auto;top:auto;height:42vh;border-left:0;border-top:1px solid var(--linha)} #mp-faixa .ag{display:none} }
 .ed-sl-grade figcaption,.sl-mini span{font-size:13px!important;padding:2px 8px!important;position:absolute;left:5px;bottom:4px;font-size:11px;font-weight:700;background:rgba(0,0,0,.65);color:#fff;border-radius:5px;padding:1px 6px}
 .p-direita{display:flex;flex-direction:column;align-items:flex-end;gap:6px;max-width:46%;min-width:0}
 .p-direita .prox{max-width:100%}
@@ -434,6 +434,20 @@ li > .nota-linha{margin:.3em 0}
 #pulpito.sl-fixo #sl-painel .sl-cab{padding-bottom:12px}
 #pulpito.sl-fixo .tp-barra{left:calc((100vw - var(--slw,340px)) / 2)}
 #pulpito.sl-fixo .sl-grade{padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+/* v2.23: alças para arrastar a largura do mapa e dos slides fixos (toque duplo volta ao tamanho padrão) */
+.divisa{display:none;position:absolute;z-index:32;width:22px;margin-right:-11px;cursor:col-resize;touch-action:none;align-items:center;justify-content:center}
+.divisa::before{content:'';position:absolute;top:0;bottom:0;left:10px;width:2px;background:transparent;transition:background .15s}
+.divisa i{position:relative;width:8px;height:46px;border-radius:5px;background:var(--card);border:1px solid var(--linha);box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.divisa i::after{content:'';position:absolute;left:2px;right:2px;top:15px;bottom:15px;border-left:1.5px dotted var(--txt2);border-right:1.5px dotted var(--txt2)}
+.divisa:hover::before,.divisa.ativa::before{background:var(--ouro)}
+.divisa:hover i,.divisa.ativa i{border-color:var(--ouro)}
+#mp-divisa{right:var(--mpw,48%);top:var(--mp-topo,118px);bottom:calc(62px + env(safe-area-inset-bottom))}
+#pulpito.mp-ambos #mp-divisa{display:flex}
+#sl-divisa{right:var(--slw,340px);top:var(--sl-topo,140px);bottom:0}
+#pulpito.sl-fixo #sl-divisa{display:flex}
+#pulpito.mp-on.sl-fixo #sl-divisa{bottom:calc(62px + env(safe-area-inset-bottom))}
+#pulpito.arrastando, #pulpito.arrastando *{cursor:col-resize!important;user-select:none!important;-webkit-user-select:none!important}
+#pulpito.arrastando iframe{pointer-events:none}
 @media (max-width:600px){ .p-direita{max-width:66%} .sl-painel{left:12px;right:12px;width:auto} }
 /* correção de texto */
 .previa.editando{max-height:62vh;outline:2px solid var(--ouro);background:var(--card);cursor:text}
@@ -878,6 +892,8 @@ li > .nota-linha{margin:.3em 0}
   <div id="menu-topicos" class="menu-topicos oculto"></div>
   <div id="leitura"><article id="conteudo"></article><div class="fim-sermao"></div></div>
   <div id="mp-painel"></div>
+  <div class="divisa" id="mp-divisa" title="Arraste para mudar a largura do mapa · toque duplo: tamanho padrão"><i></i></div>
+  <div class="divisa" id="sl-divisa" title="Arraste para mudar a largura dos slides · toque duplo: tamanho padrão"><i></i></div>
   <div id="mp-faixa"></div>
   <div id="ct-fundo" class="ct-fundo oculto"></div>
   <div id="caixa-texto" class="caixa-texto oculto" role="dialog">
@@ -927,7 +943,7 @@ li > .nota-linha{margin:.3em 0}
 /* ============================================================
    PREGADOR VISUAL — púlpito digital para vários pastores
    ============================================================ */
-const VERSAO = '2.22.1';
+const VERSAO = '2.23.0';
 
 // Banco de dados: tudo vem do config.js (já preenchido)
 const { SB_URL, SB_KEY, SCHEMA, BUCKET } = window.PV_CONFIG;
@@ -2255,6 +2271,30 @@ $('#mp-faixa').addEventListener('click', e => {
 $('#mp-seg').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b || !mp) return; mpModo = b.dataset.v; mpPintarModo(); });
 $$('[data-tema]').forEach(b => b.addEventListener('click', () => { if (mp) setTimeout(() => mp.aparencia({ claro: mpClaro() }), 0); }));
 addEventListener('resize', () => { if (mp) requestAnimationFrame(mpTopo); });
+
+/* ---------- v2.23 · arrastar a largura do mapa ("Texto e mapa") e dos slides fixos ---------- */
+function aplicarLarguraMapa(){ const f = lerLS('pv.mpLarg', 0); $('#pulpito').style.setProperty('--mpw', (f ? Math.max(25, Math.min(75, f)) : 48) + '%'); }
+aplicarLarguraMapa();
+function ligarDivisa(el, mover, acabar, padrao){
+  let ini = null;
+  el.addEventListener('pointerdown', e => {
+    e.preventDefault(); el.setPointerCapture(e.pointerId); ini = e.pointerId;
+    el.classList.add('ativa'); $('#pulpito').classList.add('arrastando');
+  });
+  el.addEventListener('pointermove', e => { if (ini !== e.pointerId) return; e.preventDefault(); mover(e.clientX); });
+  const fim = e => { if (ini !== e.pointerId) return; ini = null; el.classList.remove('ativa'); $('#pulpito').classList.remove('arrastando'); acabar(); };
+  el.addEventListener('pointerup', fim); el.addEventListener('pointercancel', fim);
+  let ultimo = 0;   // toque duplo (no iPad o dblclick nem sempre chega)
+  el.addEventListener('pointerup', () => { const t = Date.now(); if (t - ultimo < 350){ padrao(); ultimo = 0; } else ultimo = t; });
+}
+ligarDivisa($('#mp-divisa'),
+  x => { const r = $('#pulpito').getBoundingClientRect(), f = Math.max(25, Math.min(75, (r.right - x) / r.width * 100)); $('#pulpito').style.setProperty('--mpw', f.toFixed(1) + '%'); },
+  () => { gravarLS('pv.mpLarg', parseFloat(getComputedStyle($('#pulpito')).getPropertyValue('--mpw')) || 48); requestAnimationFrame(mpTopo); },
+  () => { gravarLS('pv.mpLarg', 0); aplicarLarguraMapa(); });
+ligarDivisa($('#sl-divisa'),
+  x => { const w = Math.round(Math.max(220, Math.min(innerWidth * 0.6, innerWidth - x))); $('#pulpito').style.setProperty('--slw', w + 'px'); },
+  () => { gravarLS('pv.slLarg', parseInt(getComputedStyle($('#pulpito')).getPropertyValue('--slw')) || 0); medirFixo(); },
+  () => { gravarLS('pv.slLarg', 0); medirFixo(); });
 
 /* ===================== SLIDES (envio para a nuvem) ===================== */
 let _sb = null, enviandoSlides = false;
@@ -3609,7 +3649,8 @@ function fixoAtivo(){ return $('#pulpito').classList.contains('sl-fixo'); }
 function medirFixo(){
   if (!fixoAtivo()) return;
   const p = $('#pulpito'), v = $('#tp-vista') || $('#leitura');
-  p.style.setProperty('--slw', Math.round(Math.max(280, Math.min(420, innerWidth * 0.3))) + 'px');
+  const larg = lerLS('pv.slLarg', 0);    // v2.23: largura escolhida pelo pastor (arrastando a alça)
+  p.style.setProperty('--slw', Math.round(larg ? Math.max(220, Math.min(innerWidth * 0.6, larg)) : Math.max(280, Math.min(420, innerWidth * 0.3))) + 'px');
   p.style.setProperty('--sl-topo', Math.round(v.getBoundingClientRect().top) + 'px');
 }
 function aplicarFixo(){

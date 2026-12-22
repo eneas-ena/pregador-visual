@@ -18,6 +18,8 @@ Púlpito digital para o iPad: sermão, hora, cronômetro e textos bíblicos numa
 - Telão (v2.22): abrir um tópico põe o mapa no telão; tocar num slide volta aos slides; na faixa de baixo, **Mapa | Slides** alterna e **◼** é a tela preta. O mapa vai ao projetor uma vez, sem as anotações do pregador; depois só o que está aberto. O projetor precisa estar na v2.22.1 ou mais nova (botão ↻ no canto dele).
 - Slides fixos ao lado do texto aparecem só na tela **Só texto** (v2.22.1). Com dois aparelhos abertos, o telão obedece ao último que foi tocado; o outro fica quieto até ser tocado.
 
+- Larguras (v2.23): a divisa do mapa (em "Texto e mapa") e a dos slides fixos têm uma alça para arrastar; toque duplo na alça volta ao tamanho padrão. A largura fica guardada no aparelho.
+
 ## Observações
 
 - O arquivo em `.github/workflows/` é uma tarefa automática que mantém o banco de dados ativo; não apague.
